@@ -244,7 +244,8 @@ public class ViewRepoCreatorTest
             BranchNames(shown)
         );
 
-        builder.Config.Set("/test/repo", c => c.BranchOrders = [
+        builder.Config.Set("/test/repo", c =>
+            c.BranchOrders = [
                 new BranchOrder
                 {
                     Branch = "feat3",
@@ -275,7 +276,8 @@ public class ViewRepoCreatorTest
                     Other = "feat3",
                     Order = 1,
                 },
-            ]);
+            ]
+        );
         var ordered = await builder.ViewRepoAsync(ShowBranches.AllActive);
 
         CollectionAssert.AreEqual(
@@ -293,7 +295,8 @@ public class ViewRepoCreatorTest
     public async Task TestOrdersThatContradictEachOtherStillEnd()
     {
         var builder = SiblingBranches();
-        builder.Config.Set("/test/repo", c => c.BranchOrders = [
+        builder.Config.Set("/test/repo", c =>
+            c.BranchOrders = [
                 new BranchOrder
                 {
                     Branch = "feat1",
@@ -306,7 +309,8 @@ public class ViewRepoCreatorTest
                     Other = "feat1",
                     Order = 1,
                 },
-            ]);
+            ]
+        );
 
         var ordered = await builder.ViewRepoAsync(ShowBranches.AllActive);
 

@@ -52,17 +52,16 @@ sealed class TempHome : IDisposable
         bool isHiddenBranchesTip,
         IReadOnlyList<string> recentFolders,
         string colors
-    ) =>
-        $$"""
-            {
-              "CheckUpdates": false,
-              "AutoUpdate": false,
-              "ShowKeyHints": {{(isKeyHints ? "true" : "false")}},
-              "Colors": "{{colors}}",
-              "IsHiddenBranchesTold": {{(isHiddenBranchesTip ? "false" : "true")}},
-              "RecentFolders": {{System.Text.Json.JsonSerializer.Serialize(recentFolders)}}
-            }
-            """;
+    ) => $$"""
+        {
+          "CheckUpdates": false,
+          "AutoUpdate": false,
+          "ShowKeyHints": {{(isKeyHints ? "true" : "false")}},
+          "Colors": "{{colors}}",
+          "IsHiddenBranchesTold": {{(isHiddenBranchesTip ? "false" : "true")}},
+          "RecentFolders": {{System.Text.Json.JsonSerializer.Serialize(recentFolders)}}
+        }
+        """;
 
     bool isKeyHints;
     bool isHiddenBranchesTip;

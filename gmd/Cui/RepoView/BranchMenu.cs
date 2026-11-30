@@ -225,11 +225,12 @@ class BranchMenu : IBranchMenu
             )
             .SubMenu(isCurrent, MergeIntoCurrentTitle(), "e", GetMergeFromItems(), whyNot: WhyNoMerge)
             .SubMenu(isCurrent, MergeCurrentIntoTitle(), "⇧e", GetMergeToItems(), whyNot: WhyNoMerge)
-            .SubMenu("Rebase onto", "", GetRebaseFromItems(b), whyNot: () => !isCurrent
-                    ? "Only the current branch is rebased: switch to it first"
+            .SubMenu("Rebase onto", "", GetRebaseFromItems(b), whyNot: () =>
+                !isCurrent ? "Only the current branch is rebased: switch to it first"
                 : !isStatusOK ? Why.Changes
                 : BranchCommands.WhyNotRebase(repo.Repo, repo.Repo.CurrentBranch()) is var why && why != "" ? why
-                : $"'{b.NiceNameUnique}' has no parent branch to rebase on")
+                : $"'{b.NiceNameUnique}' has no parent branch to rebase on"
+            )
             // The same rules as the 'u' and 'p' keys on a highlighted branch, see
             // BranchPushPullCommands.CanPullBranch
             .Item(
@@ -496,9 +497,11 @@ class BranchMenu : IBranchMenu
             return Menu.Items;
 
         // Sort on left to right shown order
-        Sorter.Sort(overlappingBranches, (b1, b2) => b1.X < b2.X ? -1
+        Sorter.Sort(overlappingBranches, (b1, b2) =>
+            b1.X < b2.X ? -1
             : b1.X > b2.X ? 1
-            : 0);
+            : 0
+        );
 
         // Find possible branch on left side to move to before (skip if ancestor)
         Branch? leftBranch = null;

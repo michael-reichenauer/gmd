@@ -44,7 +44,8 @@ public class RepoConfigTest
         Directory.CreateDirectory(Path.Join(main, ".git"));
         var config = new RepoConfigService(new FileStore());
 
-        config.Set(main, c => c.UndoSteps["dev"] = new RecordedStep
+        config.Set(main, c =>
+            c.UndoSteps["dev"] = new RecordedStep
             {
                 Kind = "Squash",
                 Name = "Squashed",
@@ -52,7 +53,8 @@ public class RepoConfigTest
                 AfterId = "a2",
                 Moves = 3,
                 IsRedo = true,
-            });
+            }
+        );
 
         var step = new RepoConfigService(new FileStore()).Get(main).UndoSteps["dev"];
         Assert.AreEqual(
