@@ -58,15 +58,14 @@ class Program
 
     // What a crash says, once the terminal is given back, where gmd used to end without a word, as
     // if it had simply quit.
-    internal static string CrashMessage(string failure, string logPath) =>
-        $"""
-            gmd stopped on an unexpected error, sorry: {failure}
+    internal static string CrashMessage(string failure, string logPath) => $"""
+        gmd stopped on an unexpected error, sorry: {failure}
 
-            What happened is in the log, which Copy Log in the Help menu also copies:
-              {logPath}
-            Please report the problem, with the log and the version (gmd --version), at:
-              {Project.ProblemUrl}
-            """;
+        What happened is in the log, which Copy Log in the Help menu also copies:
+          {logPath}
+        Please report the problem, with the log and the version (gmd --version), at:
+          {Project.ProblemUrl}
+        """;
 
     internal Program(IMainView mainView, IGit git, Config config)
     {
