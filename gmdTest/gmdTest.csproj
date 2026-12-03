@@ -18,7 +18,7 @@
 
     <!-- Formats sources on build (Debug) and fails the build if unformatted (Release).
          Set CSharpier_Bypass=true to skip. -->
-    <PackageReference Include="CSharpier.MsBuild" Version="1.4.1">
+    <PackageReference Include="CSharpier.MsBuild" Version="1.4.2">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
