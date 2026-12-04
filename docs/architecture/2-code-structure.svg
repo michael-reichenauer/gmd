@@ -48,7 +48,7 @@
 <text x="480" y="589" font-size="12.5" fill="currentColor" fill-opacity="0.8">Result, Log, Cmd, askpass,</text>
 <text x="480" y="605" font-size="12.5" fill="currentColor" fill-opacity="0.8">clipboard, browser, DI</text>
 <rect x="760" y="170" width="160" height="84" rx="6" fill="var(--arch-card, #ffffff)" stroke="currentColor" stroke-width="1.1" stroke-dasharray="5 4"/>
-<text x="770" y="190" font-size="14" fill="currentColor" font-weight="600">Terminal.Gui 2.5</text>
+<text x="770" y="190" font-size="14" fill="currentColor" font-weight="600">Terminal.Gui 2.6</text>
 <text x="770" y="209" font-size="12.5" fill="currentColor" fill-opacity="0.8">the console UI toolkit,</text>
 <text x="770" y="225" font-size="12.5" fill="currentColor" fill-opacity="0.8">named only by Cui</text>
 <text x="770" y="241" font-size="12.5" fill="currentColor" fill-opacity="0.8">and Program.cs</text>

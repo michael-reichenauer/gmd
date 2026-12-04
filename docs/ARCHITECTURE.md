@@ -22,7 +22,7 @@ from.
 | --- | --- |
 | Shipped as | One self-contained executable per platform (.NET single file with the runtime inside, some 100 MB), from GitHub releases, a Homebrew tap, `install.sh` / `install.ps1` and a dev container feature |
 | Platforms | Linux x64 and arm64, macOS on Apple Silicon, Windows x64; `git` on the `PATH` |
-| Stack | C# 15 on .NET 11 (`global.json`), Terminal.Gui 2.5, Autofac, DiffPlex, WeCantSpell.Hunspell, TextMateSharp with Oniguruma; the `git` CLI |
+| Stack | C# 15 on .NET 11 (`global.json`), Terminal.Gui 2.6, Autofac, DiffPlex, WeCantSpell.Hunspell, TextMateSharp with Oniguruma; the `git` CLI |
 | Size | About 54k lines of C# in about 320 files, of which the UI (`gmd/Cui/`) is about 34k |
 | Tests | About 2,100 unit and integration tests (`gmdTest/`, about 1,900 of them fast) and about 300 end-to-end tests in tmux (`gmdE2eTest/`) |
 | Releases | By hand with the Release workflow, previews from `dev` and releases from `main`; 124 versions in `CHANGELOG.md` |

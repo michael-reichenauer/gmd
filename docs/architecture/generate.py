@@ -444,7 +444,7 @@ def code_structure_view(c):
     d.card("install", 470, 425, 210, f"Installation  (about {about(m['Installation'][0])})", ["the self-updater"])
     d.card("utils", 470, 550, 210, f"Utils  (about {about(m['Utils'][0])})", ["Result, Log, Cmd, askpass,", "clipboard, browser, DI"])
 
-    d.card("tgui", 760, 170, 160, "Terminal.Gui 2.5", ["the console UI toolkit,", "named only by Cui", "and Program.cs"], dashed=True)
+    d.card("tgui", 760, 170, 160, "Terminal.Gui 2.6", ["the console UI toolkit,", "named only by Cui", "and Program.cs"], dashed=True)
     d.card("pkgs", 760, 300, 160, "Other packages", ["Autofac, DiffPlex,", "WeCantSpell.Hunspell,", "TextMateSharp"], dashed=True)
     d.card("gitexe", 760, 550, 160, "git executable", ["on the PATH; one", "process per command"], dashed=True)
 
