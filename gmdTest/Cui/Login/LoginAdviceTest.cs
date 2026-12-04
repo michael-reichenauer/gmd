@@ -69,10 +69,10 @@ public class LoginAdviceTest
     [TestMethod]
     [DataRow(
         """
-            gmd cannot ask: Username for 'https://github.com':
-            error: unable to read askpass response from '/home/anna/gmd/gmd'
-            fatal: could not read Username for 'https://github.com': terminal prompts disabled
-            """
+        gmd cannot ask: Username for 'https://github.com':
+        error: unable to read askpass response from '/home/anna/gmd/gmd'
+        fatal: could not read Username for 'https://github.com': terminal prompts disabled
+        """
     )]
     [DataRow("fatal: could not read Username for 'https://github.com': terminal prompts disabled")]
     public void TestAUserNameAndPasswordNeedACredentialHelper(string gitError)

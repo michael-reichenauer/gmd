@@ -25,7 +25,7 @@ record PullRequest(
 // author and time, every commit linked to its page on the hosting service, every branch to its page
 // and its open pull request, and above it the branches, folded, the one changed last first. Made for a phone
 // or a tablet, to see what is going on in a repo where gmd cannot run, e.g. by a GitHub Action
-// publishing it to GitHub Pages. It is the log view's own graph, GraphCreater's and GraphWriter's,
+// publishing it to GitHub Pages. It is the log view's own graph, GraphCreator's and GraphWriter's,
 // drawn as SVG by GraphSvg, in the colors of gmd's own dark palette, as gmd is best known, whatever the device's mode.
 //
 // This is string work on a view repo and its graph, with no git or view, so it is tested with
@@ -145,7 +145,8 @@ static class WebLogPage
         var prCount = drawn.Count(d => prs.ContainsKey(RemoteName(d.Branch)));
 
         // Folded by default: the commits are what is read every day, the list now and then, so the
-        // summary only counts what it holds
+        // summary only counts what it holds. It keeps the browser's own arrow, as About does, so the
+        // two read as the same kind of fold
         html.Append("<details class=\"branches\"><summary><h2>Branches</h2>")
             .Append($"<span class=\"count\">{Count(drawn.Count, "branch", "branches")}")
             .Append($" · {Count(prCount, "pull request", "pull requests")}</span></summary><ul>\n");
@@ -335,12 +336,9 @@ static class WebLogPage
             a{color:inherit}
             .meta{color:var(--dim);font-size:13px;margin:0}
             .branches{padding:0 16px}
-            .branches summary{display:flex;align-items:baseline;gap:10px;margin:20px 0 8px;cursor:pointer;list-style:none}
-            .branches summary::-webkit-details-marker{display:none}
-            .branches summary h2{margin:0}
-            .branches summary h2::before{content:"▸";display:inline-block;width:1em}
-            .branches[open] summary h2::before{content:"▾"}
-            .branches .count{color:var(--dim);font-size:13px}
+            .branches summary{margin:20px 0 8px;cursor:pointer;color:var(--dim);font-size:14px}
+            .branches summary h2{display:inline;margin:0}
+            .branches .count{font-size:13px;margin-left:10px}
             .branches ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px 16px}
             .branches li{display:flex;align-items:baseline;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);min-width:0}
             .bn{font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}

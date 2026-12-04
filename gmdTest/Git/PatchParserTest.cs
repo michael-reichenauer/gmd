@@ -60,28 +60,28 @@ public class PatchParserTest
     [TestMethod]
     [DataRow(
         """
-            diff --git a/new.txt b/new.txt
-            new file mode 100644
-            index 0000000..d68dd40
-            --- /dev/null
-            +++ b/new.txt
-            @@ -0,0 +1,2 @@
-            +a
-            +b
+        diff --git a/new.txt b/new.txt
+        new file mode 100644
+        index 0000000..d68dd40
+        --- /dev/null
+        +++ b/new.txt
+        @@ -0,0 +1,2 @@
+        +a
+        +b
 
-            """
+        """
     )]
     [DataRow(
         """
-            diff --git a/old.txt b/old.txt
-            deleted file mode 100755
-            index d68dd40..0000000
-            --- a/old.txt
-            +++ /dev/null
-            @@ -1 +0,0 @@
-            -a
+        diff --git a/old.txt b/old.txt
+        deleted file mode 100755
+        index d68dd40..0000000
+        --- a/old.txt
+        +++ /dev/null
+        @@ -1 +0,0 @@
+        -a
 
-            """
+        """
     )]
     public void TestANewAndADeletedFileRoundTrip(string patch)
     {

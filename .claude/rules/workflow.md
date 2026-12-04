@@ -12,15 +12,18 @@ of one area are in the files beside this one, which load with the files they are
   with each fix). Skip it only when those commits were reviewed already. Fix the findings that hold
   up on the branch, as commits of their own, run `scripts/test` again, and only then merge. Say what
   the review found and what was fixed, and ask the user about the findings that are judgment calls.
+- **A branch reaches `dev` through a pull request, merged when the user asks**, and the merge is
+  Claude's own: `git merge --no-ff` of the branch into `dev`, pushed, which GitHub takes as merging
+  the pull request; not GitHub's merge button.
 - **Merge messages describe the change; they are no longer the release notes.** A merge into `dev`
   (`git merge --no-ff <branch> -F <file>`, the message written to the file first, since
   `git merge -F -` does not read stdin) has a body of `- ` lines saying what the branch changes,
   for users where it does, which the `release` skill reads as raw material. The `Co-Authored-By`
   line stays last.
 - **Releases are made by the Release workflow only, when the user asks** (the `release` skill,
-  docs/RELEASING.md): it writes the notes in `CHANGELOG.md`'s `## [Unreleased]` on `dev`, gets the
-  user's go, and runs the workflow, which makes the version commits and the `--no-ff` merge into
-  `main`. Never merge into `main` or push it by hand, and never merge `main` into `dev`: the
+  docs/RELEASING.md), the user's ask being the go: it writes the notes in `CHANGELOG.md`'s
+  `## [Unreleased]` on `dev` and runs the workflow at once, which makes the version commits and the
+  `--no-ff` merge into `main`. Never merge into `main` or push it by hand, and never merge `main` into `dev`: the
   workflow raises dev's minor itself, so there is nothing to bring back.
 - **A release re-records the README's pictures first**, unasked: `scripts/demo` on `dev` writes
   `gmd/doc/Animation.gif`, `GitLog.gif` and `GmdLog.gif`, committed on `dev` before the workflow
@@ -29,6 +32,30 @@ of one area are in the files beside this one, which load with the files they are
   passing when a change breaks its script. Never re-record per step, at a merge into dev or for a
   preview (it is slow, and once timed out flakily); say in the report when a change alters what the
   demo shows.
+
+## The architecture document
+
+`docs/ARCHITECTURE.md` is the overview of how gmd is built, in numbered views, and its diagrams are
+written by `docs/architecture/generate.py` (Python 3 alone), never drawn by hand. It drifts unless
+it moves with the code, so:
+
+- **A change that alters what a view shows updates the prose, the generator and the regenerated
+  SVGs in the same pull request**, each diagram rendered and looked at before it is committed (the
+  last section of the document says how). What counts: a folder of `gmd/` (a layer, a `Cui/`
+  feature folder) added, removed or renamed; a dependency between them in a new direction, above
+  all an upward one or one past a layer; a new process gmd starts, external program, network
+  service, file or ref gmd writes, or setting it stores (keep the README's "What Gmd Stores and
+  Sends" in step too); a change to the read, refresh or command flow (`RepoView`, `Server`,
+  `AugmentedService`, the inference pipeline's stages); a change to `build.yml`, `release.yml` or
+  another workflow, or to how a release reaches users; a design decision made or reversed; a risk
+  that appeared or went away. A bug fix, or a change inside one module that no view shows, needs
+  nothing.
+- **Before opening a pull request**, check the change against the views and say in it whether the
+  document needed a change.
+- **When a release is made, or when the user asks whether the document is current**, run
+  `python3 docs/architecture/generate.py --count`, put the numbers into the prose and the table at
+  the top, regenerate the SVGs, and check each view against the code; commit it on `dev` with the
+  release's other preparations.
 
 ## Showing UI work
 
