@@ -15,6 +15,7 @@ what is merged but in no preview yet. The next release heads it with its version
 ### Improved
 - A click or a tap on the line of another branch passing a row now highlights that branch, so that `m` opens its menu
 - The install script (`install.sh`) now links gmd into a folder already on the `PATH` (`~/.local/bin`, `~/bin`, or `/usr/local/bin` when it can be written to), so `gmd` works at once, in the terminal that ran it too; it never uses `sudo`, never replaces another gmd, and adds `~/gmd` to the profile as before only when there is no such folder
+- The list of branches on the branch graph web page now folds with the same arrow as About this page, rather than a smaller one of its own
 
 ### Fixed
 - A local branch behind its remote, with uncommitted changes, is no longer drawn with a line starting in empty space below the commit it branched from
