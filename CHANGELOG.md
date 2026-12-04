@@ -8,6 +8,8 @@ what is merged but in no preview yet. The next release heads it with its version
 
 ## [Unreleased]
 
+## [v1.22.1496.556] - 2026-12-04
+
 ### New
 - Gmd can now be used on a keyboard with no arrow keys, such as the iPad's on-screen one: `j` and `k` move down and up, `J` and `K` select rows as `Shift-↓` and `Shift-↑` do, and `,` and `.` work as `←` and `→`, in the log, the diff, the blame, the conflict resolver, the commit details, the start page and the log of gmd itself
 - `v` in the log opens the **Show Branch** menu, as `Shift-→` does
