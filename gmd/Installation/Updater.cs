@@ -17,7 +17,8 @@ interface IUpdater
     Task<Result<UpdateAvailability>> IsUpdateAvailableAsync();
 
     // Checks now and then for as long as gmd runs, and installs a new version when the config says
-    // so, which 'updated' is then told, for the caller to say
+    // so, which 'updated' is then told, for the caller to say. It is called on whichever thread the
+    // check ran on, so a caller that shows something posts it to the UI thread
     Task StartCheckUpdatesRegularly(Action<Version> updated);
 
     // The package manager gmd was installed with, which updates it rather than gmd itself, null when
@@ -294,7 +295,7 @@ class Updater : IUpdater
             s.Releases.IsPreview = release.IsPreview;
         });
 
-        // As RunningGmd.IsUpdateAvailable(), which the UI asks, but of the release just read
+        // As RunningGmd.IsUpdateAvailable(), which the UI asks, but of the gmd handed in
         if (self.IsDevInstance || !Version.TryParse(release.Version, out var latest) || latest <= self.Version)
         {
             Log.Debug("No new remote release available");

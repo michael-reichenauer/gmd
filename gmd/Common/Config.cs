@@ -76,7 +76,7 @@ public class Releases
     // package manager installed is offered no preview, which the package manager has not: the check of
     // such a gmd finds none, but the config is shared by every gmd on the machine, and another one,
     // which updates itself and allows previews, may have found one
-    public bool IsUpdateAvailable(Version running, bool isDevInstance, bool isPackageManaged) =>
+    internal bool IsUpdateAvailable(Version running, bool isDevInstance, bool isPackageManaged) =>
         !isDevInstance
         && !(IsPreview && isPackageManaged)
         && Version.TryParse(LatestVersion, out var latest)
