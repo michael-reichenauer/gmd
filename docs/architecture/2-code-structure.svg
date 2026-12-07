@@ -16,10 +16,9 @@
 <path d="M430,584 L470,584" fill="none" stroke="var(--arch-main, #0969da)" stroke-width="1.6" marker-end="url(#2-code-structure-arrow-main)"/>
 <path d="M680,584 L760,584" fill="none" stroke="var(--arch-main, #0969da)" stroke-width="1.6" marker-end="url(#2-code-structure-arrow-main)"/>
 <path d="M430,197.2 L760,197.2" fill="none" stroke="currentColor" stroke-width="1.6" marker-end="url(#2-code-structure-arrow-plain)"/>
-<path d="M680,451 L695,451 L695,227.8 L430,227.8" fill="none" stroke="var(--arch-side, #b07800)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#2-code-structure-arrow-side)"/>
 <rect x="50" y="75" width="380" height="52" rx="6" fill="var(--arch-card, #ffffff)" stroke="var(--arch-main, #0969da)" stroke-width="1.8"/>
 <text x="60" y="95" font-size="14" fill="currentColor" font-weight="600">Program.cs</text>
-<text x="60" y="114" font-size="12.5" fill="currentColor" fill-opacity="0.8">the entry point; Autofac registers every type</text>
+<text x="60" y="114" font-size="12.5" fill="currentColor" fill-opacity="0.8">the entry point and the command line; wires up Autofac</text>
 <rect x="50" y="170" width="380" height="68" rx="6" fill="var(--arch-card, #ffffff)" stroke="var(--arch-main, #0969da)" stroke-width="1.8"/>
 <text x="60" y="190" font-size="14" fill="currentColor" font-weight="600">Cui  (about 34k lines)</text>
 <text x="60" y="209" font-size="12.5" fill="currentColor" fill-opacity="0.8">Terminal.Gui views, dialogs, menus, the graph:</text>
@@ -37,9 +36,9 @@
 <text x="60" y="589" font-size="12.5" fill="currentColor" fill-opacity="0.8">a service per git area behind IGit; a general</text>
 <text x="60" y="605" font-size="12.5" fill="currentColor" fill-opacity="0.8">git library, which GitNamespaceTest guards</text>
 <rect x="470" y="300" width="210" height="68" rx="6" fill="var(--arch-card, #ffffff)" stroke="currentColor" stroke-width="1.1"/>
-<text x="480" y="320" font-size="14" fill="currentColor" font-weight="600">Common  (about 790)</text>
-<text x="480" y="339" font-size="12.5" fill="currentColor" fill-opacity="0.8">config, repo config, the</text>
-<text x="480" y="355" font-size="12.5" fill="currentColor" fill-opacity="0.8">command line, spelling</text>
+<text x="480" y="320" font-size="14" fill="currentColor" font-weight="600">Common  (about 640)</text>
+<text x="480" y="339" font-size="12.5" fill="currentColor" fill-opacity="0.8">config, repo config,</text>
+<text x="480" y="355" font-size="12.5" fill="currentColor" fill-opacity="0.8">spelling</text>
 <rect x="470" y="425" width="210" height="52" rx="6" fill="var(--arch-card, #ffffff)" stroke="currentColor" stroke-width="1.1"/>
 <text x="480" y="445" font-size="14" fill="currentColor" font-weight="600">Installation  (about 1k)</text>
 <text x="480" y="464" font-size="12.5" fill="currentColor" fill-opacity="0.8">the self-updater</text>
@@ -84,9 +83,6 @@
 <text x="720" y="588" font-size="11.5" fill="currentColor" text-anchor="middle">starts</text>
 <rect x="563.975" y="188.2" width="62.05" height="18" rx="3" fill="var(--arch-bg, #ffffff)" fill-opacity="0.92"/>
 <text x="595" y="201.2" font-size="11.5" fill="currentColor" text-anchor="middle">draws with</text>
-<rect x="558.165" y="211.5" width="83.67" height="33" rx="3" fill="var(--arch-bg, #ffffff)" fill-opacity="0.92"/>
-<text x="600" y="224.5" font-size="11.5" fill="currentColor" text-anchor="middle">UI.Post,</text>
-<text x="600" y="239.5" font-size="11.5" fill="currentColor" text-anchor="middle">UI.InfoMessage</text>
 <text x="480" y="635" font-size="11.5" fill="currentColor" fill-opacity="0.75" font-style="italic">Utils is used by every layer; the arrows to it are left out</text>
 <line x1="40" y1="668" x2="74" y2="668" stroke="var(--arch-main, #0969da)" stroke-width="2"/>
 <text x="82" y="672" font-size="11.5" fill="currentColor" fill-opacity="0.8">the main path</text>

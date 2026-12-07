@@ -147,8 +147,9 @@ gmd/Git/           One service per git area (log, branch, status, diff, blame, c
 gmd/Utils/Cmd.cs   Process launcher for the `git` executable
 ```
 
-Beside the layers: `gmd/Common/` holds the config (`Config`, `ConfigService`, `RepoConfig`), the
-command line (`ProgramCommands`) and `Spelling/`; `gmd/Installation/` is the self-updater:
+Beside the layers: `gmd/Common/` holds the config (`Config`, `ConfigService`, `RepoConfig`) and
+`Spelling/`; the command line is `gmd/ProgramCommands.cs`, beside `Program.cs` and above the layers
+as it is, since it runs the updater and the web log export; `gmd/Installation/` is the self-updater:
 `Updater` decides when, `GitHubReleases` reads the releases, `ReleaseChoice` picks the release and
 the binary for this platform, and `BinaryInstaller` downloads it, checks it and swaps it in.
 `PackageManager` tells a gmd that a package manager installed by where its binary is (Homebrew's
@@ -404,8 +405,15 @@ compiled code. The one thing a lower layer needs from the UI is its main loop, a
 goes through `IMainThread` (`gmd/Utils/IMainThread.cs`): `Post` to raise an event on the UI thread,
 `RunPeriodically` for a timer, implemented by `MainThread` (`Cui/Common/`) over `UI`. `FileMonitor`
 is its only user. Keep it that way: if a lower layer needs something else from the UI, widen that
-interface rather than reaching up. The one exception is `Installation/Updater.cs`, outside the
-layers, which calls `UI.Post` / `UI.InfoMessage` itself to say a new version was installed.
+interface rather than reaching up. The updater, which installs a new version in the background,
+tells its caller through a callback (`IUpdater.StartCheckUpdatesRegularly`), and the log view says it.
+
+The same holds between all the top-level namespaces, which `NamespaceLayerTest` checks in the
+compiled code: `gmd` itself (`Program`, `ProgramCommands`) may use them all, `Cui` those below it,
+`Server` uses `Git`, `Common` and `Utils`, `Installation` uses `Common` and `Utils`, `Common` uses
+`Utils` and the git layer's `GitDir`, and `Git` and `Utils` use nothing above them, so there is no
+cycle. A constant is compiled into its user, where the test cannot see it, which is why the version
+numbers are in `Build` (`gmd.Utils`) and not in `Program`.
 
 `gmd.Git` goes further: it is meant to stay a general git library, one that could be a library of
 its own. It uses nothing of gmd but itself and `gmd.Utils` (`Result`, `Cmd`, `Log` and small
@@ -925,8 +933,8 @@ message.
 - **`gmd/Build.cs` contains CI placeholders.** The literals `"BUILD_TIME"` and `"BUILD_SHA"`
   are `sed`-replaced by `.github/workflows/release.yml`. Do not rename, reformat or
   move that file or those strings.
-- **Version lives in `gmd/Program.cs`** (`MajorVersion`/`MinorVersion`); the last two version
-  components are derived from build time in `Build.cs`. `dev` holds the major.minor of the next
+- **Version lives in `gmd/Build.cs`** (`MajorVersion`/`MinorVersion`); the last two version
+  components are derived from build time there. `dev` holds the major.minor of the next
   release, which its previews carry too. A release makes its version commit on `dev` (`Release
   v<version>`, the change log heading), merges `dev` into `main` with `--no-ff`, and then raises
   `MinorVersion` on `dev` (`Start v<major>.<minor>`), all pushed only once the tests pass; so `main`

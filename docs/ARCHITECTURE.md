@@ -87,7 +87,8 @@ calls `IGit` itself for the writes that need no inference, which is most of them
 **Program.cs** is the composition root: Autofac registers every type of the assembly by convention
 (`DependencyInjection.RegisterAllAssemblyTypes`), so a new class needs no registration, and a class
 asks for what it needs in its constructor. It is also, with `gmd/Cui/`, the only place that names
-Terminal.Gui.
+Terminal.Gui. Beside it is `ProgramCommands`, the command line, which runs the updater or the web log
+export without the UI, and so is above the layers too.
 
 **The one upward call** is the file monitor's: `FileMonitor` in the server raises its events on the
 UI thread through `IMainThread` (`gmd/Utils/IMainThread.cs`), an interface the UI implements
@@ -99,16 +100,17 @@ of gmd but itself and `gmd.Utils`. `GitNamespaceTest` reads the compiled code an
 copies; `GitConverter` turns each git record into the server's, so a change in the git layer does not
 ripple up into the UI.
 
-**Beside the layers**: `gmd/Common/` is the config, the command line (`ProgramCommands`) and the spell
-checker; `gmd/Installation/` the self-updater; `gmd/Utils/` the `Result` type, `Log`, `Cmd`, the
-askpass and the clipboard and browser services, used by every layer.
+**Beside the layers**: `gmd/Common/` is the config and the spell checker; `gmd/Installation/` the
+self-updater; `gmd/Utils/` the `Result` type, `Log`, `Cmd`, the askpass and the clipboard and browser
+services, used by every layer. They are layers as well, in that each uses only what is below it:
+the UI uses all three, the server `Common`, `Installation` uses `Common`, `Common` uses the git
+layer's `GitDir` to find the repo config, and `Utils` uses none of gmd.
 
-Points to discuss: two boundaries are enforced by a test: the git layer's (`GitNamespaceTest`) and
-the UI's way down, which reaches git only through `IServer` (`CuiLayerTest`; it may still use the git
-layer's value types, such as `WebLinks`, `RefName` and `DiffOptions`, which the dashed arrow shows).
-The others hold by convention, and there are a few exceptions in the code today: `Updater` calls
-`UI.Post` and `UI.InfoMessage` to say a new version was installed, and `ProgramCommands` in
-`gmd/Common/` runs the web log export of `gmd/Cui/WebLog/`. The UI is
+Points to discuss: the boundaries are enforced by tests that read the compiled code: that no
+namespace uses one above it, so there is no cycle between them (`NamespaceLayerTest`), the git
+layer's (`GitNamespaceTest`), and the UI's way down, which reaches git only through `IServer`
+(`CuiLayerTest`; it may still use the git layer's value types, such as `WebLinks`, `RefName` and
+`DiffOptions`, which the dashed arrow shows). The UI is
 nearly two thirds of the code, and its largest files are over 1,000 lines (`DiffView.cs`,
 `ConflictView.cs`, `CommitCommands.cs`). Because registration is by convention, a second class
 implementing an interface silently takes over its resolution, and a stateful class shared by several
@@ -324,7 +326,7 @@ sources (CSharpier), which is why CI checks the format before it builds.
 
 | To understand | Start at |
 | --- | --- |
-| How gmd starts, and its command-line modes | `gmd/Program.cs`, `gmd/Common/ProgramCommands.cs` |
+| How gmd starts, and its command-line modes | `gmd/Program.cs`, `gmd/ProgramCommands.cs` |
 | How the log is read, refreshed and drawn | `gmd/Cui/RepoView/RepoView.cs` (`ShowRefreshedRepoAsync`, `ShowRepo`), then `gmd/Server/Private/Server.cs` |
 | What the UI is given | `gmd/Server/Repo.cs`, `gmd/Server/IServer.cs` |
 | What a key does | `gmd/Cui/RepoView/RepoViewInput.cs`, `LogKeys.cs`, the `*Commands.cs` beside them |
@@ -350,8 +352,6 @@ machine, and `docs/BRANCH-GRAPH.md` the web branch graph.
 - **The UI is two thirds of the code.** The log view's folder alone is about 10k lines, and the
   largest views are over 1,000 lines each; the logic kept apart from the views is what keeps them
   testable.
-- **Layer boundaries other than the git layer's and the UI's way down are kept by convention.** The
-  few upward references (`Common` and `Installation` to the UI) could grow unnoticed.
 - **The updater cannot be fixed after the fact.** A gmd with a broken updater can only be
   reinstalled by hand, so every change to `gmd/Installation/` is tried through previews on all three
   systems first (`.claude/rules/installation.md`).

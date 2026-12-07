@@ -42,7 +42,7 @@ MODULES = [
     ("Utils", "gmd/Utils"),
     ("Common", "gmd/Common"),
     ("Installation", "gmd/Installation"),
-    ("Program", "gmd"),  # the files in gmd/ itself: Program.cs, Build.cs, Usings.cs
+    ("Program", "gmd"),  # the files in gmd/ itself: Program.cs, ProgramCommands.cs, Build.cs, Usings.cs
 ]
 
 
@@ -434,13 +434,13 @@ def code_structure_view(c):
     d.group(20, 40, 690, 610, "gmd: one .NET assembly, a namespace per folder")
     d.group(740, 40, 200, 610, "Outside gmd", dashed=True)
 
-    d.card("program", 50, 75, 380, "Program.cs", ["the entry point; Autofac registers every type"], accent="main")
+    d.card("program", 50, 75, 380, "Program.cs", ["the entry point and the command line; wires up Autofac"], accent="main")
     d.card("cui", 50, 170, 380, f"Cui  (about {about(m['Cui'][0])} lines)", ["Terminal.Gui views, dialogs, menus, the graph:", "RepoView, Diff, Blame, Conflict, Start, WebLog, ..."], accent="main")
     d.card("server", 50, 300, 380, f"Server  (about {about(m['Server'][0])})", ["IServer, and the immutable Repo the UI draws;", "FileMonitor, the shown subset of branches"], accent="main")
     d.card("aug", 50, 425, 380, f"Server/Private/Augmented  (about {about(m['Augmented'][0])})", ["what git does not record: each commit's branch,", "the branch hierarchy; the writes that need it"], accent="main")
     d.card("git", 50, 550, 380, f"Git  (about {about(m['Git'][0])})", ["a service per git area behind IGit; a general", "git library, which GitNamespaceTest guards"], accent="main")
 
-    d.card("common", 470, 300, 210, f"Common  (about {about(m['Common'][0])})", ["config, repo config, the", "command line, spelling"])
+    d.card("common", 470, 300, 210, f"Common  (about {about(m['Common'][0])})", ["config, repo config,", "spelling"])
     d.card("install", 470, 425, 210, f"Installation  (about {about(m['Installation'][0])})", ["the self-updater"])
     d.card("utils", 470, 550, 210, f"Utils  (about {about(m['Utils'][0])})", ["Result, Log, Cmd, askpass,", "clipboard, browser, DI"])
 
@@ -458,7 +458,6 @@ def code_structure_view(c):
     d.arrow("git", "utils", "ICmd", accent="main", straight=True, fs=0.5)
     d.arrow("utils", "gitexe", "starts", accent="main", straight=True, fs=0.5)
     d.arrow("cui", "tgui", "draws with", straight=True, fs=0.4, ft=0.3)
-    d.arrow("install", "cui", "UI.Post,\nUI.InfoMessage", accent="side", frm="r", to="r", fs=0.5, ft=0.85, via=[(695, 451), (695, 227.8)], dashed=True, at=(600, 228))
     d.note(480, 645 - 10, "Utils is used by every layer; the arrows to it are left out")
     d.legend(40, 668)
     return d
