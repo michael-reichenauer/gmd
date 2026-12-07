@@ -1643,8 +1643,8 @@ class DiffView : IDiffView
         var rightText = isLeftOutRight
             ? LeftOutText(row.Right, row.RightLineNbr)
             : Marked(Code(row.Right, index, true), row.RightLineNbr);
-        var left = SideText(leftText, row.LeftLineNbr, row.Left == DiffRowService.NoLine, columnWidth);
-        var right = SideText(rightText, row.RightLineNbr, row.Right == DiffRowService.NoLine, columnWidth);
+        var left = SideText(leftText, row.LeftLineNbr, row.Left == DiffRows.NoLine, columnWidth);
+        var right = SideText(rightText, row.RightLineNbr, row.Right == DiffRows.NoLine, columnWidth);
 
         return Text.Add(Focused(left, true, isSelectedRow, isCurrentRow, row.LeftLineNbr, row.Left))
             .Add(splitLineChar)
@@ -1687,7 +1687,7 @@ class DiffView : IDiffView
             return side.ToSelect();
 
         return lineNbr != 0 ? WithCursor(side, DiffRowService.LineNbrWidth(lineNbr))
-            : rowSide == DiffRowService.NoLine ? WithCursor(side, DiffRowService.LineNbrWidth(1))
+            : rowSide == DiffRows.NoLine ? WithCursor(side, DiffRowService.LineNbrWidth(1))
             : side.ToHighlight();
     }
 
@@ -1738,7 +1738,7 @@ class DiffView : IDiffView
     }
 
     Text Marked(Text text, int lineNbr) =>
-        !search.IsActive || text == DiffRowService.NoLine
+        !search.IsActive || text == DiffRows.NoLine
             ? text
             : text.WithMatches(search.Text, DiffRowService.LineNbrWidth(lineNbr));
 

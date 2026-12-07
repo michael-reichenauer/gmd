@@ -4,6 +4,10 @@ namespace gmd.Cui.Diff;
 
 class DiffRows
 {
+    // The side of a row with no line, e.g. beside a line added, drawn blank. 300 wide, so it fills a
+    // column of any width, and known by identity, which is how the rows and the view tell it apart.
+    public static readonly Text NoLine = Text.Black(new string(' ', 300));
+
     readonly List<DiffRow> rows = [];
     string[]? files;
 
@@ -128,11 +132,11 @@ class DiffRows
     {
         // The filler of a side with no line is no text to scroll to: it is 300 wide, and counted, it
         // let the diff scroll that far into blank columns
-        if (left != DiffRowService.NoLine && left.Length > MaxLength)
+        if (left != NoLine && left.Length > MaxLength)
         {
             MaxLength = left.Length;
         }
-        if (right != DiffRowService.NoLine && right.Length > MaxLength)
+        if (right != NoLine && right.Length > MaxLength)
         {
             MaxLength = right.Length;
         }
@@ -193,10 +197,38 @@ class DiffRows
         for (int i = start; i < rows.Count; i++)
         {
             if (rows[i].FilePath == anchor.FilePath)
-                return DiffRowService.FindClosestLineIndex(rows, i, anchor.LineNbr);
+                return FindClosestLineIndex(rows, i, anchor.LineNbr);
         }
 
         return -1;
+    }
+
+    // The row of the file starting at fileIndex whose source line is closest to lineNbr. Used to
+    // put the cursor back on the line it was on after the file was redrawn with more or less
+    // context, where the exact line may no longer be shown at all. Falls back to the file header.
+    public static int FindClosestLineIndex(IReadOnlyList<DiffRow> rows, int fileIndex, int lineNbr)
+    {
+        if (lineNbr == 0)
+            return fileIndex;
+
+        var index = fileIndex;
+        var closest = int.MaxValue;
+
+        // Walk the file's own rows, i.e. up to the header of the next file
+        for (int i = fileIndex + 1; i < rows.Count && rows[i].FilePath == ""; i++)
+        {
+            if (rows[i].LineNbr == 0)
+                continue;
+
+            var distance = Math.Abs(rows[i].LineNbr - lineNbr);
+            if (distance < closest)
+            {
+                closest = distance;
+                index = i;
+            }
+        }
+
+        return index;
     }
 
     // The file a row is in, "" above the first, as AnchorAt finds it, worked out once for all rows,

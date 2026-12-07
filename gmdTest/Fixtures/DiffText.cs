@@ -80,7 +80,7 @@ static class DiffText
 
     // The side with no line is drawn blank, and 300 wide it would swamp every picture. Recognised by
     // identity, which is how the view itself tests for it.
-    static Text Shown(Text text) => ReferenceEquals(text, DiffRowService.NoLine) ? Text.Empty : text;
+    static Text Shown(Text text) => ReferenceEquals(text, DiffRows.NoLine) ? Text.Empty : text;
 
     // The rule a header row is followed by to the end of the row, drawn as one rune
     static string Fill(DiffRow row, Func<Text, string> render) => row.Fill == null ? "" : " " + render(row.Fill);
