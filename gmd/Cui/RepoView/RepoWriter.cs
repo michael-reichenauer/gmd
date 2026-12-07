@@ -23,8 +23,8 @@ interface IRepoWriter
 // Writes the rows of the log that the view shows now: for each commit the graph (GraphWriter), the
 // margin markers (diff mark or stash, checked out, ahead or behind), the subject with the branch
 // tips and tags, the short id, the author and the time. The log view asks it for a page of rows as
-// it draws, so only the rows on screen are ever made as text, and the cursor's, the hoovered
-// branch's and a selection's highlights are put on here as well.
+// it draws, so only the rows on screen are ever made as text. The cursor's and a selection's
+// highlights are put on here as well, and the hoovered branch is passed on to the graph to show.
 class RepoWriter : IRepoWriter
 {
     const int markersWidth = 3; //  1 current marker and 1 ahead/behind and one space
@@ -34,8 +34,8 @@ class RepoWriter : IRepoWriter
     readonly DiffMark diffMark;
 
     // The widths of a row's columns for one view width, worked out once per page: the graph is cut
-    // to leave room for the text, and the id, author and time are narrowed and then dropped as the
-    // view gets narrower, the subject taking what is left.
+    // to leave room for the text, and as the view gets narrower the author and time are narrowed,
+    // the id is dropped, and then the author and time too, the subject taking what is left.
     record Columns(int Subject, int Sid, int Author, int Time, int GraphWidth);
 
     public RepoWriter(IBranchColorService branchColorService, IGraphWriter graphWriter, DiffMark diffMark)
