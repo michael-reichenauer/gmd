@@ -125,7 +125,7 @@ branches again, and replaces the snapshot it draws. The diagram follows one roun
 developer's key (step 1) to the log they see redrawn (step 12). There are two ways in.
 
 **A key** goes to `RepoViewInput`, which finds the command in one of the `*Commands` classes
-(`CommitCommands`, `BranchCommands`, ...). `CommandRunner.Do` runs it asynchronously on the UI thread, git working
+(`CommitCommands`, `BranchCommands`, ...). `CommandContext.Do` runs it asynchronously on the UI thread, git working
 in the background, with the progress shown, and says a failure in an error box, a `Notice` on the status line, or the conflicts
 and the way on when git stopped on them. The command calls the server, and every write the user
 asks for runs in `Server.Paused`, which pauses the `FileMonitor` meanwhile, so that gmd's own changes

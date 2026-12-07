@@ -256,8 +256,8 @@ Key types and flow:
   Commands are grouped by area (`RepoCommands`, `BranchCommands`, `BranchCreateCommands`,
   `BranchPushPullCommands`, `CommitCommands`, `UndoCommands`, `WebCommands`, `WorktreeCommands`),
   made once with the view and sharing a `CommandContext`: the repo shown now, the view, the server,
-  the status line, the other command classes, and `Do`, which runs a command through
-  `CommandRunner` with the snapshot as it starts (`Do(async repo => …)`). A command never keeps a
+  the status line, the other command classes, and `Do`, which runs a command in the background
+  with the snapshot as it starts (`Do(async repo => …)`). A command never keeps a
   snapshot beyond that, so it acts on what is shown when it runs. Menus are in `*Menu.cs`.
   A menu item that can be greyed out gives the reason with `whyNot:` (`MenuItem.WhyNot`, the shared
   reasons in `Why.cs`), which is said on the status line when it is picked anyway, by a click or
