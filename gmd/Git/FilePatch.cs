@@ -1,4 +1,4 @@
-using gmd.Git.Private;
+using System.Text;
 
 namespace gmd.Git;
 
@@ -73,7 +73,38 @@ public record FilePatch(IReadOnlyList<string> Header, IReadOnlyList<PatchHunk> H
         : Hunks.Count == 0 ? "It has no lines that changed"
         : "";
 
-    public string ToText() => PatchParser.ToText(this);
+    // The patch as git wrote it, the very text PatchParser read it from, byte for byte. A count of 1 is
+    // left out of a hunk's start, as git leaves it out.
+    public string ToText()
+    {
+        var text = new StringBuilder();
+        foreach (var line in Header)
+            text.Append(line).Append('\n');
+
+        foreach (var hunk in Hunks)
+        {
+            text.Append($"@@ -{Range(hunk.OldStart, hunk.OldCount)} +{Range(hunk.NewStart, hunk.NewCount)} @@");
+            text.Append(hunk.Section).Append('\n');
+            foreach (var line in hunk.Lines)
+            {
+                text.Append(Prefix(line.Kind)).Append(line.Text).Append('\n');
+                if (line.NoNewline != "")
+                    text.Append(line.NoNewline).Append('\n');
+            }
+        }
+
+        return text.ToString();
+    }
+
+    static string Range(int start, int count) => count == 1 ? $"{start}" : $"{start},{count}";
+
+    static char Prefix(PatchLineKind kind) =>
+        kind switch
+        {
+            PatchLineKind.Context => ' ',
+            PatchLineKind.Removed => '-',
+            _ => '+',
+        };
 
     // The patch of the chosen changes alone, to apply to the old version, e.g. an index of HEAD, which
     // then has those changes and none of the others: a removed line not chosen stays, as an unchanged
