@@ -48,7 +48,7 @@ and `scripts/test`.
 gmd is a full-screen terminal app, so it needs a pty: started from a shell with no terminal it will
 not run at all. tmux is the way in — it parses the escape sequences and keeps a screen model, so
 `capture-pane` hands back the rendered screen as plain text, which is what makes it assertable.
-Installed by `scripts/installtools`, and by `scripts/cloud-setup` in a cloud session.
+Installed with the dev container (`postCreateCommand`), and by `scripts/cloud-setup` in a cloud session.
 
 ```bash
 tmux new-session -d -s gmd -x 120 -y 40 -c /path/to/some/repo  gmd/bin/Debug/net11.0/gmd
