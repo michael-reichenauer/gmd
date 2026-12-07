@@ -25,20 +25,20 @@ static class RewrittenHere
     public static string Found(IReadOnlyList<LocalRewrite> rewrites) =>
         rewrites.Count == 1
             ? Found(rewrites[0])
-            : $"{BranchPushPullCommands.Names(rewrites.Select(r => r.BranchName))} were rewritten here: p pushes "
+            : $"{BranchTexts.Names(rewrites.Select(r => r.BranchName))} were rewritten here: p pushes "
                 + "each with force, over origin's old version";
 
     // Asked before the force push, naming what it replaces on origin, for everyone
     public static string PushQuestion(Repo repo, LocalRewrite r)
     {
-        var old = r.OldIds.Take(MaxListed).Select(id => $"  {id.Sid()} {SubjectOf(repo, id)}");
+        var old = r.OldIds.Take(MaxListed).Select(id => $"  {id.Sid()} {BranchTexts.SubjectOf(repo, id)}");
         var more = r.OldIds.Count > MaxListed ? $"\n  and {r.OldIds.Count - MaxListed} more" : "";
         var them = r.OldIds.Count == 1 ? "it" : "them";
         return $"'{r.BranchName}' was rewritten here{By(r, isNamed: true)},\n"
-            + $"and origin still has the {Commits(r.OldIds.Count)} it replaced:\n\n"
+            + $"and origin still has the {BranchTexts.Commits(r.OldIds.Count)} it replaced:\n\n"
             + string.Join("\n", old)
             + more
-            + $"\n\nForce Push replaces {them} on origin with the {Commits(r.NewCount)} here,\n"
+            + $"\n\nForce Push replaces {them} on origin with the {BranchTexts.Commits(r.NewCount)} here,\n"
             + "for everyone who has the branch. Recover Lost Commits\n"
             + $"finds {them} afterwards.";
     }
@@ -61,7 +61,7 @@ static class RewrittenHere
     public static string LeftOut(IReadOnlyList<LocalRewrite> rewrites) =>
         rewrites.Count == 1
             ? $"'{rewrites[0].BranchName}' was rewritten here: push it on its own (p), which asks to force it"
-            : $"{BranchPushPullCommands.Names(rewrites.Select(r => r.BranchName))} were rewritten here: "
+            : $"{BranchTexts.Names(rewrites.Select(r => r.BranchName))} were rewritten here: "
                 + "push each on its own (p), which asks to force it";
 
     // What rewrote it, when the reflog or gmd's own record says: a move that took the branch off a
@@ -78,8 +78,4 @@ static class RewrittenHere
                 or StepKind.Move
             ? $" by {BranchUndo.Phrase(r.Kind, isNamed ? r.Name : "")}"
             : "";
-
-    static string SubjectOf(Repo repo, string id) => repo.CommitById.TryGetValue(id, out var c) ? c.Subject : "";
-
-    static string Commits(int count) => count == 1 ? "1 commit" : $"{count} commits";
 }
