@@ -381,7 +381,7 @@ resolver writes goes through it, so that identity is what stops resolving one co
 rewriting the rest of the file.
 
 Committing or discarding part of a file rests on the same idea. `Git/FilePatch.cs` is the patch of
-one file, which `PatchParser` reads and writes back byte for byte (the same invariant), and of which
+one file, which `PatchParser` reads and `ToText` writes back byte for byte (the same invariant), and of which
 `ForApply` and `ForReverseApply` make the patch of the chosen lines alone, a change's removed and
 added lines paired as the diff view pairs them. `PatchService` reads a file's uncommitted patch
 (written by git to a file, `--output`, since `Cmd` trims and decodes; anything not UTF-8 is refused)

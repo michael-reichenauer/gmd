@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace gmd.Git.Private;
+namespace gmd.Git;
 
 // A path as git writes it in its output: as it is, or, when it has a character that needs it, in
 // double quotes with the escapes of a C string. Those characters are '"', '\' and the control
