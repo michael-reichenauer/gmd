@@ -20,8 +20,8 @@ it.
 ## Setting up
 
 The easiest way is the devcontainer, locally in VS Code with Docker or in GitHub Codespaces. It
-installs both .NET SDKs, and `scripts/installtools` then adds the tools that the scripts and the
-end-to-end tests use (tmux, lnav, agg). It has the GitHub CLI too, which reads the CI runs
+has the .NET SDK and tmux, which the end-to-end tests drive gmd in, so `scripts/test` passes as it
+is, and `scripts/installtools` then adds the tools that the other scripts use (lnav, agg). It has the GitHub CLI too, which reads the CI runs
 (`gh run view <id> --log-failed`): log it in once with `gh auth login`, and the login is kept in a
 volume across rebuilds.
 
