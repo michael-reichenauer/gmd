@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 
 namespace gmd.Utils.Logging;
@@ -46,8 +47,10 @@ static class LogFile
         Queue(StartLine(DateTime.Now, Environment.ProcessId));
 
         // Started last, and never waited for here: the thread waits for this constructor to finish
-        // before it can read a field of the class
-        Task.Factory.StartNew(WriteLines, TaskCreationOptions.LongRunning).RunInBackground();
+        // before it can read a field of the class. Nor is it watched for a failure, as a task run
+        // in the background is (RunInBackground): that is told by logging it, and the log is below
+        // what logs, so the thread takes care of its own (WriteLines).
+        _ = Task.Factory.StartNew(WriteLines, TaskCreationOptions.LongRunning);
     }
 
     // Where the log is written, ~/gmd.log, for what About and a crash tell the user
@@ -177,7 +180,9 @@ static class LogFile
     }
 
     // The writing thread: waits for a line, takes the ones queued behind it as well, and writes
-    // them in one go, until the log is closed
+    // them in one go, until the log is closed. An exception here is a bug, since a file that cannot
+    // be written is no exception (Append), and it only ends the log: there is no log left to tell
+    // it in, so a debugger is told, and gmd runs on, logging nowhere.
     static void WriteLines()
     {
         try
@@ -194,6 +199,10 @@ static class LogFile
             }
 
             Append([ToLogLine(LevelInfo, "Logging done", nameof(WriteLines), ThisFile(), ThisLine())]);
+        }
+        catch (Exception e)
+        {
+            Debug.WriteLine($"The log's writing thread failed: {e}");
         }
         finally
         {
