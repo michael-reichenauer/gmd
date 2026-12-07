@@ -1,7 +1,7 @@
 using gmd.Common;
 using gmd.Cui.Common;
 using gmd.Cui.Graphs;
-using gmd.Cui.RepoView;
+using gmd.Cui.RepoView.Model;
 using gmd.Server;
 
 namespace gmdTest.Fixtures;

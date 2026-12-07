@@ -1,4 +1,6 @@
 using gmd.Cui.Common;
+using gmd.Cui.RepoView.Commands;
+using gmd.Cui.RepoView.Model;
 using gmd.Server;
 
 namespace gmd.Cui.RepoView;

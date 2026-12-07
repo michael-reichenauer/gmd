@@ -6,7 +6,8 @@ namespace gmdTest.Fixtures;
 // The types that types of gmd use, read from the compiled code rather than the sources, since C# finds
 // a type without its namespace being named: every type a type names in its signatures, its attributes
 // and the bodies of its methods, and the type arguments of each. For the tests that keep a layer's
-// boundary, GitNamespaceTest and CuiLayerTest.
+// boundary, GitNamespaceTest, CuiLayerTest,
+// NamespaceLayerTest and RepoViewLayerTest.
 static class TypeUses
 {
     // Each use, as the type that uses and the type used, once per pair

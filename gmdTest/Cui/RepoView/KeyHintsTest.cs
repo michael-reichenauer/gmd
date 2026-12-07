@@ -1,5 +1,6 @@
 using gmd.Cui.Common;
 using gmd.Cui.RepoView;
+using gmd.Cui.RepoView.Model;
 using gmdTest.Fixtures;
 using GitOp = gmd.Git.GitOperation;
 

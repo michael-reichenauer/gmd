@@ -110,7 +110,8 @@ Points to discuss: the boundaries are enforced by tests that read the compiled c
 namespace uses one above it, so there is no cycle between them (`NamespaceLayerTest`), the git
 layer's (`GitNamespaceTest`), and the UI's way down, which reaches git only through `IServer`
 (`CuiLayerTest`; it may still use the git layer's value types, such as `WebLinks`, `RefName` and
-`DiffOptions`, which the dashed arrow shows). The UI is
+`DiffOptions`, which the dashed arrow shows), and the four namespaces of the log view, the view,
+its menus, its commands and their model, each using only those below it (`RepoViewLayerTest`). The UI is
 nearly two thirds of the code, and its largest files are over 1,000 lines (`DiffView.cs`,
 `ConflictView.cs`, `CommitCommands.cs`). Because registration is by convention, a second class
 implementing an interface silently takes over its resolution, and a stateful class shared by several
@@ -329,7 +330,7 @@ sources (CSharpier), which is why CI checks the format before it builds.
 | How gmd starts, and its command-line modes | `gmd/Program.cs`, `gmd/ProgramCommands.cs` |
 | How the log is read, refreshed and drawn | `gmd/Cui/RepoView/RepoView.cs` (`ShowRefreshedRepoAsync`, `ShowRepo`), then `gmd/Server/Private/Server.cs` |
 | What the UI is given | `gmd/Server/Repo.cs`, `gmd/Server/IServer.cs` |
-| What a key does | `gmd/Cui/RepoView/RepoViewInput.cs`, `LogKeys.cs`, the `*Commands.cs` beside them |
+| What a key does | `gmd/Cui/RepoView/RepoViewInput.cs`, `LogKeys.cs`, the `*Commands.cs` in `Commands/` below them |
 | How the branches are inferred | `gmd/Server/Private/Augmented/Private/BranchStructureService.cs`, then `CommitBranchService.cs` and `CommitBranchRules.cs` |
 | How git is run and parsed | `gmd/Git/IGit.cs`, `gmd/Git/Private/LogService.cs`, `gmd/Utils/Cmd.cs` |
 | How the graph is drawn | `gmd/Cui/Graphs/GraphCreator.cs`, `GraphWriter.cs` |
