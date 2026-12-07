@@ -225,6 +225,18 @@ class RepoView : IRepoView, IRepoViewInputHost
 
     public void ClearSelection() => commitsView.ClearSelection();
 
+    // Said when the updater has installed a new version by itself, while gmd runs
+    static void ShowUpdated(Version version) =>
+        UI.Post(() =>
+        {
+            UI.InfoMessage(
+                "Restart for New Version ",
+                $"Gmd has been updated to: {version}\n"
+                    + "and the new version will run at next starts.\n\n"
+                    + "Restart gmd if you want to run the updated version now."
+            );
+        });
+
     public async Task<Result> ShowInitialRepoAsync(string path)
     {
         // Here rather than in the constructor, which runs before the config is read
@@ -237,7 +249,7 @@ class RepoView : IRepoView, IRepoViewInputHost
             UpdateWorktreesStatus();
             return true;
         });
-        updater.StartCheckUpdatesRegularly().RunInBackground();
+        updater.StartCheckUpdatesRegularly(ShowUpdated).RunInBackground();
 
         input.Register();
         return Result.Ok;

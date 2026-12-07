@@ -2,6 +2,7 @@ using System.Drawing;
 using gmd.Common;
 using gmd.Cui.Common;
 using gmd.Cui.Worktrees;
+using gmd.Installation;
 using gmd.Server;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
@@ -100,7 +101,7 @@ class ApplicationBar : View, IApplicationBar
     // the menu said so at once. Redrawn only when the indicator changes, not every five seconds.
     void StartUpdateTimer() => UI.AddTimeout(TimeSpan.FromSeconds(5), () =>
         {
-            if (config.Releases.IsUpdateAvailable() != isUpdateShown)
+            if (RunningGmd.Current.IsUpdateAvailable(config.Releases) != isUpdateShown)
                 UpdateView();
             return true;
         });
@@ -230,7 +231,7 @@ class ApplicationBar : View, IApplicationBar
 
     void UpdateView()
     {
-        isUpdateShown = config.Releases.IsUpdateAvailable();
+        isUpdateShown = RunningGmd.Current.IsUpdateAvailable(config.Releases);
         items[(int)ApplicationBarItem.Update] = isUpdateShown ? Common.Text.BrightGreen("⇓ ") : Common.Text.Empty;
 
         // The row's name is the one item left out when the bar is too narrow for it, rather than the

@@ -1,6 +1,6 @@
-using gmd.Common;
+using gmd;
 
-namespace gmdTest.Common;
+namespace gmdTest;
 
 // The command line options handled before the UI runs, and the ones left to the UI
 [TestClass]
@@ -25,16 +25,5 @@ public class ProgramCommandsTest
         var commands = new ProgramCommands(null!, null!);
 
         Assert.AreEqual(0, await commands.HandleCommandsAsync(["--version"]));
-    }
-
-    // The folder of '-d <path>'
-    [TestMethod]
-    [DataRow(new[] { "-d", "/repo" }, "/repo")]
-    [DataRow(new[] { "-d" }, null)]
-    [DataRow(new[] { "-d", "-m" }, null)]
-    [DataRow(new[] { "-m", "-d", "/repo" }, "/repo")]
-    public void TestOptionValue(string[] args, string? expected)
-    {
-        Assert.AreEqual(expected, ProgramCommands.OptionValue(args, "-d"));
     }
 }

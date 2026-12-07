@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using gmd.Common;
-using gmd.Cui.Common;
 
 namespace gmd.Installation;
 
@@ -16,7 +15,10 @@ interface IUpdater
     // UpdateCancelledError, or finishes when it is too late to stop
     void CancelUpdate();
     Task<Result<UpdateAvailability>> IsUpdateAvailableAsync();
-    Task StartCheckUpdatesRegularly();
+
+    // Checks now and then for as long as gmd runs, and installs a new version when the config says
+    // so, which 'updated' is then told, for the caller to say
+    Task StartCheckUpdatesRegularly(Action<Version> updated);
 
     // The package manager gmd was installed with, which updates it rather than gmd itself, null when
     // gmd updates itself
@@ -42,6 +44,16 @@ record RunningGmd(Version Version, string? Path, bool IsDevInstance, IReadOnlyLi
 
     // Null when gmd updates itself
     public PackageManager? PackageManager => PackageManager.Of(Path);
+
+    // Whether the release the last check found is newer than this gmd, and so offered
+    public bool IsUpdateAvailable(Releases releases) =>
+        releases.IsUpdateAvailable(Version, IsDevInstance, PackageManager != null);
+
+    // The version there is to update to, as gmd writes a version, or "" when there is none
+    public string UpdateVersion(Releases releases) =>
+        IsUpdateAvailable(releases) && System.Version.TryParse(releases.LatestVersion, out var latest)
+            ? latest.Txt()
+            : "";
 
     // The binary itself, rather than a link to it that started it, which is what the path of the
     // process can be on some systems: an update would replace the link with a file, and a package
@@ -98,7 +110,8 @@ class Updater : IUpdater
 
     public Task<Result<Version>> UpdateAsync() => UpdateAsync(RunningGmd.Current);
 
-    public Task StartCheckUpdatesRegularly() => StartCheckUpdatesRegularly(RunningGmd.Current);
+    public Task StartCheckUpdatesRegularly(Action<Version> updated) =>
+        StartCheckUpdatesRegularly(RunningGmd.Current, updated);
 
     public Task<Result<UpdateAvailability>> IsUpdateAvailableAsync() => IsUpdateAvailableAsync(RunningGmd.Current);
 
@@ -226,7 +239,7 @@ class Updater : IUpdater
         return version;
     }
 
-    async Task StartCheckUpdatesRegularly(RunningGmd self)
+    async Task StartCheckUpdatesRegularly(RunningGmd self, Action<Version> updated)
     {
         if (self.IsDevInstance)
         {
@@ -245,17 +258,7 @@ class Updater : IUpdater
             if (config.CheckUpdates && config.AutoUpdate && IsToInstall(self))
             {
                 if (await UpdateAsync(self) is Version updatedVersion)
-                {
-                    UI.Post(() =>
-                    {
-                        UI.InfoMessage(
-                            "Restart for New Version ",
-                            $"Gmd has been updated to: {updatedVersion}\n"
-                                + "and the new version will run at next starts.\n\n"
-                                + "Restart gmd if you want to run the updated version now."
-                        );
-                    });
-                }
+                    updated(updatedVersion);
             }
 
             await Task.Delay(checkUpdateInterval);
@@ -291,7 +294,7 @@ class Updater : IUpdater
             s.Releases.IsPreview = release.IsPreview;
         });
 
-        // As Releases.IsUpdateAvailable(), which the UI asks, but of the gmd handed in
+        // As RunningGmd.IsUpdateAvailable(), which the UI asks, but of the release just read
         if (self.IsDevInstance || !Version.TryParse(release.Version, out var latest) || latest <= self.Version)
         {
             Log.Debug("No new remote release available");

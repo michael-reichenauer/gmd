@@ -116,7 +116,7 @@ class MainView : IMainView
     // start page says so. Read as the other options are, so '-d -m' is no folder named '-m'.
     static string GetStartFolder()
     {
-        var folder = ProgramCommands.OptionValue(Environment.GetCommandLineArgs(), "-d");
+        var folder = CommandLine.OptionValue(Environment.GetCommandLineArgs(), "-d");
         if (string.IsNullOrEmpty(folder))
             return Environment.CurrentDirectory;
 
