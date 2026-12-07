@@ -10,14 +10,6 @@ namespace gmd;
 
 class Program
 {
-    // The major.minor of the next release, which dev's previews carry too. The release workflow
-    // raises MinorVersion on dev right after each release (see .github/workflows/release.yml), and
-    // refuses a release not above the latest one; a new major is raised by hand, as to 2.0. It
-    // finds both with sed, so keep them written as 'public const int MajorVersion = <n>;' and
-    // 'MinorVersion = <n>;'.
-    public const int MajorVersion = 1;
-    public const int MinorVersion = 24;
-
     static readonly DependencyInjection dependencyInjection = new DependencyInjection();
     readonly IMainView mainView;
     readonly IGit git;

@@ -11,6 +11,14 @@ static class Build
     static readonly string CiCdBuildTimeText = "BUILD_TIME";
     static readonly string CiCdBuildShaText = "BUILD_SHA";
 
+    // The major.minor of the next release, which dev's previews carry too. The release workflow
+    // raises MinorVersion on dev right after each release (see .github/workflows/release.yml), and
+    // refuses a release not above the latest one; a new major is raised by hand, as to 2.0. It
+    // finds both with sed, so keep them written as 'public const int MajorVersion = <n>;' and
+    // 'MinorVersion = <n>;'.
+    public const int MajorVersion = 1;
+    public const int MinorVersion = 24;
+
     // Base build time (currently start of project)
     const string BaseBuildTimeText = "2022-10-30T00:00:00Z";
     const string DateFormat = "yyyy-MM-ddTHH:mm:ssZ";
@@ -25,7 +33,7 @@ static class Build
         (int daysSinceBase, int minutesSinceMidnight) = GetTimeSinceBaseTime(Time());
 
         // Return version based on major version and time diff between first and latest build
-        return new Version(Program.MajorVersion, Program.MinorVersion, daysSinceBase, minutesSinceMidnight);
+        return new Version(MajorVersion, MinorVersion, daysSinceBase, minutesSinceMidnight);
     }
 
     public static DateTime GetBuildTime(string versionText)
