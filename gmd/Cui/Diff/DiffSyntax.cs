@@ -42,7 +42,7 @@ class DiffSyntax
             row.Mode != DiffRowMode.SideBySide ? row.LineNbr
             : isRight ? row.RightLineNbr
             : row.LeftLineNbr;
-        if (lineNbr == 0 || side == DiffRowService.NoLine)
+        if (lineNbr == 0 || side == DiffRows.NoLine)
             return side;
 
         var header = Rows.FileHeaderOf(index);
@@ -74,9 +74,9 @@ class DiffSyntax
             var row = rows[i];
             if (row.Mode == DiffRowMode.SideBySide)
             {
-                if (row.LeftLineNbr != 0 && row.Left != DiffRowService.NoLine)
+                if (row.LeftLineNbr != 0 && row.Left != DiffRows.NoLine)
                     file.Old.Add(i, row.LeftLineNbr, CodeOf(row.Left, row.LeftLineNbr));
-                if (row.RightLineNbr != 0 && row.Right != DiffRowService.NoLine)
+                if (row.RightLineNbr != 0 && row.Right != DiffRows.NoLine)
                     file.New.Add(i, row.RightLineNbr, CodeOf(row.Right, row.RightLineNbr));
             }
             else if (row.Mode == DiffRowMode.SpanBoth && row.LineNbr != 0)

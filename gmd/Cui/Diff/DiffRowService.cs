@@ -45,10 +45,6 @@ class DiffRowService : IDiffRowService
     const string RemovedMark = "-";
     const string AddedMark = "+";
 
-    // The side of a row with no line, e.g. beside a line added, drawn blank. 300 wide, so it fills a
-    // column of any width, and known by identity, which is how DiffRows and the view tell it apart.
-    public static readonly Text NoLine = Text.Black(new string(' ', 300));
-
     // The text of rows copied: the side in focus of the side by side rows, the one column of the
     // others, with no line number gutter and no filler of a side that has no line. A whole file
     // added or removed is drawn in one column, with its line number on its own side, which the copy
@@ -62,7 +58,7 @@ class DiffRowService : IDiffRowService
                     : isFocusLeft ? (Text: r.Left, LineNbr: r.LeftLineNbr)
                     : (Text: r.Right, LineNbr: r.RightLineNbr)
                 )
-                .Where(r => r.Text != NoLine)
+                .Where(r => r.Text != DiffRows.NoLine)
                 .Select(r => WithoutLineNbr(r.Text.ToString(), r.LineNbr))
         );
 
@@ -90,7 +86,8 @@ class DiffRowService : IDiffRowService
             _ => (SideText(row.Left, row.LeftLineNbr), SideText(row.Right, row.RightLineNbr)),
         };
 
-    static string SideText(Text side, int lineNbr) => side == NoLine ? "" : WithoutLineNbr(side.ToString(), lineNbr);
+    static string SideText(Text side, int lineNbr) =>
+        side == DiffRows.NoLine ? "" : WithoutLineNbr(side.ToString(), lineNbr);
 
     public DiffRows ToDiffRows(CommitDiff commitDiff)
     {
@@ -138,34 +135,6 @@ class DiffRowService : IDiffRowService
 
         commitDiffs.ForEach(diff => AddCommitDiff(diff, rows, fileContext, layout, isHistory));
         return rows;
-    }
-
-    // The row of the file starting at fileIndex whose source line is closest to lineNbr. Used to
-    // put the cursor back on the line it was on after the file was redrawn with more or less
-    // context, where the exact line may no longer be shown at all. Falls back to the file header.
-    public static int FindClosestLineIndex(IReadOnlyList<DiffRow> rows, int fileIndex, int lineNbr)
-    {
-        if (lineNbr == 0)
-            return fileIndex;
-
-        var index = fileIndex;
-        var closest = int.MaxValue;
-
-        // Walk the file's own rows, i.e. up to the header of the next file
-        for (int i = fileIndex + 1; i < rows.Count && rows[i].FilePath == ""; i++)
-        {
-            if (rows[i].LineNbr == 0)
-                continue;
-
-            var distance = Math.Abs(rows[i].LineNbr - lineNbr);
-            if (distance < closest)
-            {
-                closest = distance;
-                index = i;
-            }
-        }
-
-        return index;
     }
 
     // Replaces one file of a diff with the same file fetched at a different context, leaving every
@@ -616,14 +585,14 @@ class DiffRowService : IDiffRowService
         for (int i = minCount; i < leftBlock.Lines.Count; i++)
         {
             var lL = leftBlock.Lines[i];
-            rows.Add(LineText(lL), NoLine, lL.LineNbr, 0, RemovedText(lL));
+            rows.Add(LineText(lL), DiffRows.NoLine, lL.LineNbr, 0, RemovedText(lL));
         }
 
         // Add right lines where no corresponding on left
         for (int i = minCount; i < rightBlock.Lines.Count; i++)
         {
             var rL = rightBlock.Lines[i];
-            rows.Add(NoLine, LineText(rL), 0, rL.LineNbr, addedText: AddedText(rL));
+            rows.Add(DiffRows.NoLine, LineText(rL), 0, rL.LineNbr, addedText: AddedText(rL));
         }
 
         leftBlock.Lines.Clear();

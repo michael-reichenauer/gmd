@@ -350,7 +350,7 @@ public class DiffRowServiceTest
         var rows = new DiffRowService().ToDiffRows([CommitDiffOf(ContextFileOf("a.txt", 6))]);
         var fileIndex = rows.Rows.FindIndexBy(r => r.FilePath == "a.txt");
 
-        var index = DiffRowService.FindClosestLineIndex(rows.Rows, fileIndex, 4);
+        var index = DiffRows.FindClosestLineIndex(rows.Rows, fileIndex, 4);
 
         Assert.AreEqual(4, rows.Rows[index].LineNbr);
     }
@@ -376,7 +376,7 @@ public class DiffRowServiceTest
         var rows = new DiffRowService().ToDiffRows([CommitDiffOf(file)]);
         var fileIndex = rows.Rows.FindIndexBy(r => r.FilePath == "a.txt");
 
-        var index = DiffRowService.FindClosestLineIndex(rows.Rows, fileIndex, 5);
+        var index = DiffRows.FindClosestLineIndex(rows.Rows, fileIndex, 5);
 
         Assert.AreEqual(20, rows.Rows[index].LineNbr, "The first line still shown");
     }
@@ -388,7 +388,7 @@ public class DiffRowServiceTest
         var rows = new DiffRowService().ToDiffRows([CommitDiffOf(ContextFileOf("a.txt", 6))]);
         var fileIndex = rows.Rows.FindIndexBy(r => r.FilePath == "a.txt");
 
-        Assert.AreEqual(fileIndex, DiffRowService.FindClosestLineIndex(rows.Rows, fileIndex, 0));
+        Assert.AreEqual(fileIndex, DiffRows.FindClosestLineIndex(rows.Rows, fileIndex, 0));
     }
 
     // The search must stop at the next file, or the cursor could land in the file below
@@ -400,7 +400,7 @@ public class DiffRowServiceTest
         ]);
         var fileIndex = rows.Rows.FindIndexBy(r => r.FilePath == "a.txt");
 
-        var index = DiffRowService.FindClosestLineIndex(rows.Rows, fileIndex, 30);
+        var index = DiffRows.FindClosestLineIndex(rows.Rows, fileIndex, 30);
 
         Assert.AreEqual("a.txt", rows.Rows.Take(index + 1).Last(r => r.FilePath != "").FilePath);
         Assert.AreEqual(4, rows.Rows[index].LineNbr, "The last line of a.txt, not line 30 of b.txt");
@@ -692,7 +692,7 @@ public class DiffRowServiceTest
         );
 
         var surplus = BodyRowsOf(rows)[1];
-        Assert.AreSame(DiffRowService.NoLine, surplus.Right, "The right side has no line of its own");
+        Assert.AreSame(DiffRows.NoLine, surplus.Right, "The right side has no line of its own");
         Assert.AreEqual(2, surplus.LeftLineNbr);
         Assert.AreEqual(0, surplus.RightLineNbr, "The blank side is numbered 0, i.e. it is not a source line");
     }
@@ -716,7 +716,7 @@ public class DiffRowServiceTest
         );
 
         var surplus = BodyRowsOf(rows)[1];
-        Assert.AreSame(DiffRowService.NoLine, surplus.Left);
+        Assert.AreSame(DiffRows.NoLine, surplus.Left);
         Assert.AreEqual(0, surplus.LeftLineNbr);
         Assert.AreEqual(2, surplus.RightLineNbr);
     }
