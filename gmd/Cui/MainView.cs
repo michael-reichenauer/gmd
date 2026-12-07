@@ -2,7 +2,6 @@ using gmd.Common;
 using gmd.Common.Spelling;
 using gmd.Cui.Common;
 using gmd.Cui.Login;
-using gmd.Cui.RepoView;
 using gmd.Cui.RepoView.Model;
 using gmd.Cui.Start;
 using gmd.Server;

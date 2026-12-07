@@ -1,4 +1,3 @@
-using gmd.Cui.RepoView;
 using gmd.Cui.RepoView.Model;
 
 namespace gmdTest.Cui.RepoView.Model;

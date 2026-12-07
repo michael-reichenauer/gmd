@@ -47,10 +47,11 @@ public class RepoViewLayerTest
         Assert.AreEqual("", string.Join("\n", uses));
     }
 
-    // A type of the log view's, in neither the namespace using it nor one of those it may use
+    // A type of the log view's, in neither the namespace using it nor one of those it may use; a
+    // namespace not listed above, a new one, may use none until it is given its place there
     static bool IsForbidden(string by, Type used) =>
         used.Namespace != null
         && TypeUses.IsIn(used, View)
         && used.Namespace != by
-        && !Allowed[by].Contains(used.Namespace);
+        && !(Allowed.TryGetValue(by, out var allowed) && allowed.Contains(used.Namespace));
 }
