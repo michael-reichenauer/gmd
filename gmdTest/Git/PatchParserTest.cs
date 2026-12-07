@@ -3,7 +3,7 @@ using gmd.Git.Private;
 
 namespace gmdTest.Git;
 
-// The patch of one file, read and written back. What matters most is that ToText(Parse(x)) is x,
+// The patch of one file, read and written back. What matters most is that Parse(x).ToText() is x,
 // byte for byte, for every shape git writes a patch in: a patch of some of the lines is one changed
 // and written by ToText, and git is to be given what it wrote, less the lines left out.
 [TestClass]
