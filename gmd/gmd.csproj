@@ -41,7 +41,10 @@
       <Oniguruma Include="@(NativeCopyLocalItems)" Condition="'%(Filename)' == 'libonigwrap'" />
       <EmbeddedResource Include="@(Oniguruma)" LogicalName="gmd.native.libonigwrap" />
     </ItemGroup>
-    <Error Condition="'@(Oniguruma)' == ''" Text="No libonigwrap for $(RuntimeIdentifier) to embed, code would not be colored" />
+    <Error
+      Condition="'@(Oniguruma)' == ''"
+      Text="No libonigwrap for $(RuntimeIdentifier) to embed, code would not be colored"
+    />
   </Target>
 
   <ItemGroup>
