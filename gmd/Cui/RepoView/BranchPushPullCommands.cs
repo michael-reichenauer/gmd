@@ -171,7 +171,7 @@ class BranchPushPullCommands : IBranchPushPullCommands
 
             Refresh();
             var left = leftNames.Any() ? $"; {Rewritten(leftNames, "push")}" : "";
-            status.Info(Pushed(Names(branches.Select(b => b.NiceNameUnique))) + left + leftHere);
+            status.Info(Pushed(BranchTexts.Names(branches.Select(b => b.NiceNameUnique))) + left + leftHere);
             return Result.Ok;
         });
 
@@ -401,7 +401,7 @@ class BranchPushPullCommands : IBranchPushPullCommands
             {
                 var left = leftCurrent != null ? $", but not '{leftCurrent}': commit or stash the changes first" : "";
                 var rewrittenLeft = leftRewritten.Any() ? $"; {Rewritten(leftRewritten)}" : "";
-                status.Info($"Updated {Names(updated)}{left}{rewrittenLeft}");
+                status.Info($"Updated {BranchTexts.Names(updated)}{left}{rewrittenLeft}");
             }
             return Result.Ok;
         });
@@ -426,8 +426,8 @@ class BranchPushPullCommands : IBranchPushPullCommands
             return true;
 
         var commits = repo.Repo.ViewCommits.Where(c => c.BranchPrimaryName == remoteBranch.PrimaryName).ToList();
-        var ahead = Commits(commits.Count(c => c.IsAhead));
-        var behind = Commits(commits.Count(c => c.IsBehind));
+        var ahead = BranchTexts.Commits(commits.Count(c => c.IsAhead));
+        var behind = BranchTexts.Commits(commits.Count(c => c.IsBehind));
         var choice = UI.InfoMessage(
             "Pull Diverged Branch",
             $"'{NiceName(remoteBranch.Name)}' has {ahead} not pushed, and origin has {behind}\n"
@@ -446,13 +446,11 @@ class BranchPushPullCommands : IBranchPushPullCommands
         return true;
     }
 
-    static string Commits(int count) => count == 1 ? "1 commit" : $"{count} commits";
-
     // The rewritten branches Pull All and Push All leave to be pulled or pushed one by one
     static string Rewritten(IReadOnlyList<string> names, string verb = "pull") =>
         names.Count == 1
-            ? $"{Names(names)} was rewritten by a force push: {verb} it on its own"
-            : $"{Names(names)} were rewritten by a force push: {verb} each on its own";
+            ? $"{BranchTexts.Names(names)} was rewritten by a force push: {verb} it on its own"
+            : $"{BranchTexts.Names(names)} were rewritten by a force push: {verb} each on its own";
 
     // A push that would put back what a force push dropped is asked first, see ForcePushes.IsPushedBack.
     // A diverged one is not: git refuses a plain push of it, and the force push is asked of already.
@@ -485,13 +483,6 @@ class BranchPushPullCommands : IBranchPushPullCommands
         context.Snapshot.Repo.Status.IsOk
             ? $"Published {what} to origin"
             : $"Published {what} to origin; the uncommitted changes stay local";
-
-    // Up to three names, which is what fits a status line, and otherwise how many
-    internal static string Names(IEnumerable<string> names)
-    {
-        var list = names.ToList();
-        return list.Count <= 3 ? string.Join(", ", list.Select(n => $"'{n}'")) : $"{list.Count} branches";
-    }
 
     // The rules for what can be pushed and pulled are plain functions of the shown repo, so they
     // are testable without a view. Note that a diverged branch (both local and remote only
