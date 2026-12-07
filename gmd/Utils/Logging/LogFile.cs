@@ -182,7 +182,8 @@ static class LogFile
     // The writing thread: waits for a line, takes the ones queued behind it as well, and writes
     // them in one go, until the log is closed. An exception here is a bug, since a file that cannot
     // be written is no exception (Append), and it only ends the log: there is no log left to tell
-    // it in, so a debugger is told, and gmd runs on, logging nowhere.
+    // it in, so a debugger is told, and gmd runs on, logging nowhere: the queue is closed, or the
+    // lines logged from then on would pile up in it.
     static void WriteLines()
     {
         try
@@ -202,7 +203,8 @@ static class LogFile
         }
         catch (Exception e)
         {
-            Debug.WriteLine($"The log's writing thread failed: {e}");
+            lines.CompleteAdding();
+            Trace.WriteLine($"The log's writing thread failed: {e}");
         }
         finally
         {
