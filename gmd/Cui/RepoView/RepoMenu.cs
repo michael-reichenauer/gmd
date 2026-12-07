@@ -2,6 +2,7 @@ using gmd.Common;
 using gmd.Cui.App;
 using gmd.Cui.Common;
 using gmd.Cui.Start;
+using gmd.Installation;
 using gmd.Server;
 
 namespace gmd.Cui.RepoView;
@@ -185,7 +186,7 @@ class RepoMenu : IRepoMenu
     }
 
     public IEnumerable<MenuItem> GetNewReleaseItems() =>
-        NewReleaseItems(config.Releases.UpdateVersion(), () => cmds.UpdateRelease());
+        NewReleaseItems(RunningGmd.Current.UpdateVersion(config.Releases), () => cmds.UpdateRelease());
 
     // The offer of a new version, as the start page makes it: under 'Update available', and green.
     // None when there is no new version, i.e. "".

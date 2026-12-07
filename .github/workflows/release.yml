@@ -64,8 +64,8 @@ jobs:
           dotnet tool restore
           dotnet csharpier check .
 
-      # The version the build will have: major.minor from gmd/Program.cs, then the days since the
-      # base time and the minutes since midnight of the build time (gmd/Build.cs). Read from a build
+      # The version the build will have: major.minor, then the days since the base time and the
+      # minutes since midnight of the build time (all in gmd/Build.cs). Read from a build
       # with the build time injected, as the release build below will be, so the two cannot differ.
       # The injection is undone at once, so the git steps below see a clean tree, and made again
       # with the same time before the release build.
@@ -95,7 +95,7 @@ jobs:
             IFS=. read -r MAJOR MINOR _ <<< "$VERSION"
             IFS=. read -r LATEST_MAJOR LATEST_MINOR _ <<< "${LATEST#v}"
             if ! { [ "$MAJOR" -gt "$LATEST_MAJOR" ] || { [ "$MAJOR" -eq "$LATEST_MAJOR" ] && [ "$MINOR" -gt "$LATEST_MINOR" ]; }; }; then
-              echo "Error: $VERSION is not above the latest release $LATEST in major.minor; raise MinorVersion in gmd/Program.cs on dev"
+              echo "Error: $VERSION is not above the latest release $LATEST in major.minor; raise MinorVersion in gmd/Build.cs on dev"
               exit 1
             fi
           fi
@@ -144,14 +144,14 @@ jobs:
           MAIN_SHA="$(git rev-parse HEAD)"
 
           git checkout -q -B dev "$RELEASE_SHA"
-          MINOR="$(sed -n 's/^ *public const int MinorVersion = \([0-9]*\);.*/\1/p' gmd/Program.cs)"
-          MAJOR="$(sed -n 's/^ *public const int MajorVersion = \([0-9]*\);.*/\1/p' gmd/Program.cs)"
+          MINOR="$(sed -n 's/^ *public const int MinorVersion = \([0-9]*\);.*/\1/p' gmd/Build.cs)"
+          MAJOR="$(sed -n 's/^ *public const int MajorVersion = \([0-9]*\);.*/\1/p' gmd/Build.cs)"
           if [ -z "$MAJOR" ] || [ -z "$MINOR" ]; then
-            echo "Error: no 'public const int MajorVersion/MinorVersion = <n>;' in gmd/Program.cs"
+            echo "Error: no 'public const int MajorVersion/MinorVersion = <n>;' in gmd/Build.cs"
             exit 1
           fi
-          sed -i "s/public const int MinorVersion = $MINOR;/public const int MinorVersion = $((MINOR + 1));/" gmd/Program.cs
-          git commit -m "Start v$MAJOR.$((MINOR + 1))" -- gmd/Program.cs
+          sed -i "s/public const int MinorVersion = $MINOR;/public const int MinorVersion = $((MINOR + 1));/" gmd/Build.cs
+          git commit -m "Start v$MAJOR.$((MINOR + 1))" -- gmd/Build.cs
           DEV_SHA="$(git rev-parse HEAD)"
 
           # The release is built from main's merge

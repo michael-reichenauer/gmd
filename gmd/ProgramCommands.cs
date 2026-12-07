@@ -1,7 +1,8 @@
+using gmd.Common;
 using gmd.Cui.WebLog;
 using gmd.Installation;
 
-namespace gmd.Common;
+namespace gmd;
 
 // Handles command line options commands instead of running the UI
 interface IProgramCommands
@@ -23,13 +24,13 @@ class ProgramCommands : IProgramCommands
 
     public async Task<int?> HandleCommandsAsync(string[] args)
     {
-        if (HasOptions(args, "--help", "-h", "-?"))
+        if (CommandLine.HasOptions(args, "--help", "-h", "-?"))
             return ShowHelp();
-        if (HasOptions(args, "--version"))
+        if (CommandLine.HasOptions(args, "--version"))
             return ShowVersion();
-        if (HasOptions(args, "--update", "-u"))
+        if (CommandLine.HasOptions(args, "--update", "-u"))
             return await UpdateAsync();
-        if (HasOptions(args, "--web-log"))
+        if (CommandLine.HasOptions(args, "--web-log"))
             return await WriteWebLogAsync(args);
 
         return null;
@@ -107,16 +108,16 @@ class ProgramCommands : IProgramCommands
 
     async Task<int> WriteWebLogAsync(string[] args)
     {
-        if (OptionValue(args, "--web-log") is not string outPath)
+        if (CommandLine.OptionValue(args, "--web-log") is not string outPath)
         {
             Console.Error.WriteLine("--web-log needs the file to write");
             return -1;
         }
-        var repoPath = OptionValue(args, "-d") ?? Environment.CurrentDirectory;
-        var pullRequestsPath = OptionValue(args, "--prs") ?? "";
-        var maxRows = int.TryParse(OptionValue(args, "--max"), out var max) && max > 0 ? max : 500;
+        var repoPath = CommandLine.OptionValue(args, "-d") ?? Environment.CurrentDirectory;
+        var pullRequestsPath = CommandLine.OptionValue(args, "--prs") ?? "";
+        var maxRows = int.TryParse(CommandLine.OptionValue(args, "--max"), out var max) && max > 0 ? max : 500;
 
-        var hidden = (OptionValue(args, "--hide") ?? "").Split(
+        var hidden = (CommandLine.OptionValue(args, "--hide") ?? "").Split(
             ',',
             StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
         );
@@ -128,14 +129,5 @@ class ProgramCommands : IProgramCommands
         }
         Console.WriteLine($"Wrote {outPath}");
         return 0;
-    }
-
-    static bool HasOptions(string[] args, params string[] options) => options.Any(args.Contains);
-
-    // The argument after an option, unless it is missing or is another option
-    internal static string? OptionValue(string[] args, string option)
-    {
-        var index = Array.IndexOf(args, option);
-        return index >= 0 && index + 1 < args.Length && !args[index + 1].StartsWith('-') ? args[index + 1] : null;
     }
 }

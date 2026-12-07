@@ -31,7 +31,7 @@ yet is allowed, and says so in a warning.
 2. On `dev`: renames `## [Unreleased]` to `## [v<version>] - <date>`, starts a new empty
    `## [Unreleased]` above it, and commits `Release v<version>`.
 3. Merges `dev` into `main` with `--no-ff`, the notes as the merge message, and builds and tests that.
-4. On `dev` again: raises `MinorVersion` in `gmd/Program.cs` by one, `Start v<major>.<minor>`, so
+4. On `dev` again: raises `MinorVersion` in `gmd/Build.cs` by one, `Start v<major>.<minor>`, so
    the previews that follow carry the number of the next release.
 5. Only when the tests have passed: pushes `dev` and `main` together, publishes the release on the
    merge, and updates the Homebrew tap. If either branch moved meanwhile, the push fails and
@@ -53,8 +53,8 @@ they changed, so the release carries them (`.claude/rules/workflow.md`).
 ## Versions
 
 A version is `major.minor.days.minutes`, e.g. `1.15.1460.300`: `MajorVersion` and `MinorVersion`
-from `gmd/Program.cs`, then the days since 2022-10-30 and the minutes since midnight of the build
-time, in UTC (`gmd/Build.cs`, which the workflow injects the build time into). Gmd shows its build
+from `gmd/Build.cs`, then the days since 2022-10-30 and the minutes since midnight of the build
+time, in UTC (which the workflow injects into the same file). Gmd shows its build
 time from it, and the updater compares versions as numbers. `dev` always holds the major.minor of
 the next release; a new major is set by hand on `dev`, e.g. `MajorVersion = 2`, `MinorVersion = 0`.
 
