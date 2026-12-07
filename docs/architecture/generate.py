@@ -475,7 +475,7 @@ def runtime_view(c):
     d.person("user", 25, 300, 120, "Developer", ["presses keys,", "reads the log"])
 
     d.card("input", X + 40, 80, 250, "RepoViewInput", ["a key or a click, e.g. c, p, m"], accent="main")
-    d.card("cmds", X + 40, 190, 250, "*Commands, CommandRunner", ["the command, with progress", "shown and an error box"], accent="main")
+    d.card("cmds", X + 40, 190, 250, "*Commands, CommandContext", ["the command, with progress", "shown and an error box"], accent="main")
     d.card("refresh", X + 40, 320, 250, "RepoView refresh", ["ShowRefreshedRepoAsync, with", "the shown branches' names"], accent="main")
     d.card("draw", X + 40, 450, 250, "ContentView, RepoWriter", ["draws only the rows on", "screen, on demand"], accent="main")
     d.card("viewrepo", X + 40, 570, 250, "RepoSnapshot, GraphCreator", ["a snapshot of the shown", "repo, and its graph"], accent="main")

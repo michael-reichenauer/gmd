@@ -460,7 +460,7 @@ class RepoCommands : IRepoCommands
             if (await server.ContinueOperationAsync(repo.Path) is Error e)
             {
                 // It may have got further before stopping again, so show where it is now. Stopped on
-                // conflicts, CommandRunner refreshes, and a second refresh here ran beside it.
+                // conflicts, CommandContext.Do refreshes, and a second refresh here ran beside it.
                 if (!Git.ConflictError.IsIn(e))
                     Refresh();
                 return new Error($"Failed to continue {OperationName().ToLower()}", e);
@@ -487,7 +487,7 @@ class RepoCommands : IRepoCommands
 
             if (await server.SkipOperationAsync(repo.Path) is Error e)
             {
-                if (!Git.ConflictError.IsIn(e)) // Then CommandRunner refreshes, see ContinueOperation
+                if (!Git.ConflictError.IsIn(e)) // Then CommandContext.Do refreshes, see ContinueOperation
                     Refresh();
                 return new Error($"Failed to skip commit", e);
             }

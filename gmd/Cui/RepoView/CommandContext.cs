@@ -1,4 +1,5 @@
 using gmd.Cui.Common;
+using gmd.Cui.Login;
 using gmd.Server;
 
 namespace gmd.Cui.RepoView;
@@ -38,6 +39,40 @@ class CommandContext
     public IWorktreeCommands WorktreeCmds { get; set; } = null!;
     public IUndoCommands UndoCmds { get; set; } = null!;
 
-    // Runs a command in the background with the repo shown as it starts, see CommandRunner
-    public void Do(Func<IRepoSnapshot, Task<Result>> action) => CommandRunner.Do(this, action);
+    // Runs a command, as every command in the *Commands classes is run: in the background, with the
+    // repo shown as it starts, the progress spinner shown while it runs and an error message box if it
+    // fails. Three failures are not shown as errors: a Notice, a command that did not run for a reason
+    // that is no failure, and a login the user cancelled go on the status line, and a command that
+    // stopped on conflicts shows the repo as it now is, part way through the operation, and what to do
+    // next (RepoCommands.ShowConflicts) rather than git's output.
+    public void Do(Func<IRepoSnapshot, Task<Result>> action)
+    {
+        UI.RunInBackground(async () =>
+        {
+            using (Progress.Show())
+            {
+                var result = await action(Snapshot);
+                if (result is Notice notice)
+                {
+                    Status.Notice(notice.Message);
+                }
+                else if (result is Error e && Git.ConflictError.IsIn(e))
+                {
+                    await View.RefreshAsync();
+                    RepoCmds.ShowConflicts();
+                }
+                else if (
+                    result is Error cancelled
+                    && Git.LoginError.Find(cancelled) is { Failure: Git.LoginFailure.Cancelled }
+                )
+                {
+                    Status.Notice("The login was cancelled");
+                }
+                else if (result is Error error)
+                {
+                    UI.ErrorMessage(LoginAdvice.Text(error));
+                }
+            }
+        });
+    }
 }
