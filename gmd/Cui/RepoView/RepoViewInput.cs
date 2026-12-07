@@ -2,9 +2,13 @@ using gmd.Cui.App;
 using gmd.Cui.Commits;
 using gmd.Cui.Common;
 using gmd.Cui.Graphs;
+using gmd.Cui.RepoView.Commands;
+using gmd.Cui.RepoView.Menus;
+using gmd.Cui.RepoView.Model;
 using gmd.Server;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
+using CommandContext = gmd.Cui.RepoView.Commands.CommandContext;
 
 namespace gmd.Cui.RepoView;
 

@@ -1,5 +1,6 @@
 using gmd.Cui.Common;
 using gmd.Cui.Graphs;
+using gmd.Cui.RepoView.Model;
 using gmd.Cui.Worktrees;
 using gmd.Server;
 

@@ -239,7 +239,15 @@ Key types and flow:
   modal dialog: `MainView` hides the log and shows the page, a dialog opens over it, and a repo that
   fails to open leaves it there. Its keys go on the log view's key-hint line
   (`IRepoView.SetStartPage`).
-- `Cui/RepoView/` — `RepoView.cs` is the main log view, i.e. reading and refreshing the shown repo
+- `Cui/RepoView/` — the log view, in four namespaces, a folder each, which use one another one way
+  only: the view itself in `RepoView/` (`RepoView`, its input, its writer, its keys), then `Menus/`
+  (the `*Menu.cs`), then `Commands/` (the `*Commands` classes and `CommandContext`), and at the bottom
+  `Model/`: what they all decide and say with, with no view (`Why`, `CommitRewrite`, `ForcePushes`,
+  `HiddenNews`, ...), and the view as the commands and the menus see it, `IRepoView` and
+  `IRepoSnapshot`, which are there and not above their classes since the view would otherwise use
+  the commands and they the view. `RepoViewLayerTest` checks the direction in the compiled code,
+  which the compiler does not: a type of `gmd.Cui.RepoView` is in scope in the three below it.
+  `RepoView.cs` is the main log view, i.e. reading and refreshing the shown repo
   and drawing it. `IRepoSnapshot` is the shown repo at one moment: the server's view repo (the
   `Repo` of the branches shown, which `ViewRepoCreator` makes) with its graph and the cursor's row,
   replaced at every refresh, show and hide; the menus are made with each one.
@@ -258,9 +266,9 @@ Key types and flow:
   made once with the view and sharing a `CommandContext`: the repo shown now, the view, the server,
   the status line, the other command classes, and `Do`, which runs a command in the background
   with the snapshot as it starts (`Do(async repo => …)`). A command never keeps a
-  snapshot beyond that, so it acts on what is shown when it runs. Menus are in `*Menu.cs`.
+  snapshot beyond that, so it acts on what is shown when it runs. Menus are in `Menus/*Menu.cs`.
   A menu item that can be greyed out gives the reason with `whyNot:` (`MenuItem.WhyNot`, the shared
-  reasons in `Why.cs`), which is said on the status line when it is picked anyway, by a click or
+  reasons in `Model/Why.cs`), which is said on the status line when it is picked anyway, by a click or
   its key. Keys are written as typed: a menu shortcut is `"c"` for the c key and `"⇧p"` for P, as the
   key-hint line writes it, and so are the keys named in status messages and in the reasons a greyed
   out item gives; the help and the README write `Shift-P` in their text. Item names are

@@ -3,66 +3,17 @@ using gmd.Cui.App;
 using gmd.Cui.Commits;
 using gmd.Cui.Common;
 using gmd.Cui.Login;
+using gmd.Cui.RepoView.Commands;
+using gmd.Cui.RepoView.Menus;
+using gmd.Cui.RepoView.Model;
 using gmd.Git;
 using gmd.Installation;
 using gmd.Server;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
+using CommandContext = gmd.Cui.RepoView.Commands.CommandContext;
 
 namespace gmd.Cui.RepoView;
-
-interface IRepoView
-{
-    View View { get; }
-    View DetailsView { get; }
-    View ApplicationBarView { get; }
-    View KeyHintView { get; }
-    int CurrentIndex { get; }
-    Selection Selection { get; }
-
-    // The shown repo, which is an immutable snapshot replaced on every refresh, so a command that
-    // refreshes and then needs the repo has to read this again after.
-    IRepoSnapshot Snapshot { get; }
-
-    // The branches shown before each show and hide, for Backspace to go back to. Kept here since the
-    // snapshot and its menus are replaced on every refresh, and this has to outlive them.
-    ShownHistory ShownHistory { get; }
-
-    // What the last search found, for n and Shift-N, kept here for the same reason
-    SearchMatches SearchMatches { get; }
-
-    // The hidden branches with something not yet seen, see HiddenNews
-    IReadOnlyList<HiddenBranchNews> HiddenNews { get; }
-
-    // The hidden branches with something new have been looked at, listed, and so are news no more
-    void MarkHiddenNewsSeen(IReadOnlyList<HiddenBranchNews> looked);
-
-    Task<Result> ShowInitialRepoAsync(string path);
-    Task<Result> ShowRepoAsync(string path);
-    void UpdateRepoTo(Repo repo, string branchName = "");
-
-    // The repo shown with the cursor on the commit, on that row of the view when one is given, e.g.
-    // near the top, above a dialog over the log, rather than wherever scrolling the least puts it
-    void UpdateRepoToAtCommit(Repo repo, string commitId, int viewRow = -1);
-    void Refresh(string addName = "", string commitId = "");
-    Task RefreshAsync(string addName = "", string commitId = "");
-    void RefreshAndCommit(string addName = "", string commitId = "", IReadOnlyList<Server.Commit>? commits = null);
-    void RefreshAndFetch(string addName = "", string commitId = "");
-    void ToggleDetails();
-    void ShowFilter();
-    void ClearSelection();
-
-    // Sizes the log, the details pane and the key-hint line to what is shown, e.g. after the key
-    // hints were turned on or off in the config
-    void UpdateLayout();
-
-    // The bar at the top, whose clicks the start page handles until a repo is shown
-    IApplicationBar ApplicationBar { get; }
-
-    // The start page, shown in place of the log until a repo is: while it is shown, its keys are the
-    // ones on the key-hint line, and it is redrawn with the line, as the log is
-    void SetStartPage(View page, Func<IReadOnlyList<KeyHint>> hints);
-}
 
 // The main log view: the list of commits with the branch graph, the commit details below it, the
 // application bar above it and the key-hint line at the bottom. It owns the shown repo, i.e. reading it, refreshing it when git or
@@ -777,8 +728,8 @@ class RepoView : IRepoView, IRepoViewInputHost
         if (!config.ShowNewBranches || viewRepo.Filter != "")
             return viewRepo;
 
-        var seen = Cui.RepoView.HiddenNews.Seen(viewRepo, config.SeenTips, config.IsSeenTipsForAll);
-        var names = Cui.RepoView.HiddenNews.NewBranches(viewRepo, seen);
+        var seen = Model.HiddenNews.Seen(viewRepo, config.SeenTips, config.IsSeenTipsForAll);
+        var names = Model.HiddenNews.NewBranches(viewRepo, seen);
         if (names.Count == 0 || names.Count > MaxNewBranchesShown)
             return viewRepo;
 
@@ -840,8 +791,8 @@ class RepoView : IRepoView, IRepoViewInputHost
     void UpdateHiddenNews(Server.Repo serverRepo)
     {
         var config = repoConfig.Get(serverRepo.Path);
-        var seen = Cui.RepoView.HiddenNews.Seen(serverRepo, config.SeenTips, config.IsSeenTipsForAll);
-        if (!config.IsSeenTipsForAll || !Cui.RepoView.HiddenNews.IsSame(seen, config.SeenTips))
+        var seen = Model.HiddenNews.Seen(serverRepo, config.SeenTips, config.IsSeenTipsForAll);
+        if (!config.IsSeenTipsForAll || !Model.HiddenNews.IsSame(seen, config.SeenTips))
         {
             repoConfig.Set(serverRepo.Path, s =>
             {
@@ -850,7 +801,7 @@ class RepoView : IRepoView, IRepoViewInputHost
             });
         }
 
-        hiddenNews = Cui.RepoView.HiddenNews.Of(serverRepo, seen);
+        hiddenNews = Model.HiddenNews.Of(serverRepo, seen);
     }
 
     // Looking at the list is seeing what is in it, as far as it was when listed: something new since
@@ -863,14 +814,14 @@ class RepoView : IRepoView, IRepoViewInputHost
             return;
 
         var serverRepo = repo.Repo;
-        var seen = Cui.RepoView.HiddenNews.Looked(serverRepo, repoConfig.Get(serverRepo.Path).SeenTips, looked);
+        var seen = Model.HiddenNews.Looked(serverRepo, repoConfig.Get(serverRepo.Path).SeenTips, looked);
         repoConfig.Set(serverRepo.Path, s => s.SeenTips = seen);
 
         // The news of a search's results would be of the branches the search shows
         var names = looked.Select(n => n.Branch.Name).ToHashSet();
         hiddenNews =
             serverRepo.Filter == ""
-                ? Cui.RepoView.HiddenNews.Of(serverRepo, seen)
+                ? Model.HiddenNews.Of(serverRepo, seen)
                 : hiddenNews.Where(n => !names.Contains(n.Branch.Name)).ToList();
         applicationBarView.SetRepo(serverRepo, hiddenNews.Count);
     }
