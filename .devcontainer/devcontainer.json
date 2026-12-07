@@ -24,8 +24,8 @@
 	// rebuilds. Only /workspaces is a real volume; everything else, including /home/vscode, lives on
 	// the container's overlay layer and is wiped when the container is rebuilt.
 	// Note this persists Claude's *state*, not the CLI itself: the binary installs to
-	// ~/.local/share/claude, so scripts/installtools is still needed after a rebuild (as it is for tmux,
-	// mc and lnav anyway).
+	// ~/.local/share/claude, so scripts/installtools is still needed after a rebuild (as it is for mc,
+	// lnav and agg anyway).
 	// The GitHub CLI's login is kept the same way, in a volume of its own.
 	"mounts": [
 		"source=gmd-claude-home,target=/home/vscode/.claude,type=volume",
@@ -36,8 +36,10 @@
 	// without this the vscode user cannot write to its own Claude directory. The same goes for
 	// .config/gh, and for .config itself should Docker have to make it for the mount.
 	// The image ships the .NET 11 SDK that global.json pins, and its runtime, which the build and
-	// the tests run on.
-	"postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude && sudo chown vscode:vscode /home/vscode/.config && sudo chown -R vscode:vscode /home/vscode/.config/gh && dotnet restore ./gmd/gmd.csproj && dotnet restore ./gmdTest/gmdTest.csproj && dotnet tool restore",
+	// the tests run on. tmux is what the end-to-end tests drive gmd in, so it is installed here and
+	// 'scripts/test' passes in a new container, a GitHub Codespace too, with no step by hand; it is
+	// last, so that a failed download does not stop the restores.
+	"postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude && sudo chown vscode:vscode /home/vscode/.config && sudo chown -R vscode:vscode /home/vscode/.config/gh && dotnet restore ./gmd.slnx && dotnet tool restore && sudo apt-get update -q && sudo apt-get install -q -y tmux",
 	// Comment out to connect as root instead. More info: https://aka.ms/vscode-remote/containers/non-root.
 	"remoteUser": "vscode"
 }

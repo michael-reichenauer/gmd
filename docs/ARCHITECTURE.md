@@ -25,7 +25,7 @@ from.
 | Stack | C# 15 on .NET 11 (`global.json`), Terminal.Gui 2.6, Autofac, DiffPlex, WeCantSpell.Hunspell, TextMateSharp with Oniguruma; the `git` CLI |
 | Size | About 54k lines of C# in about 320 files, of which the UI (`gmd/Cui/`) is about 34k |
 | Tests | About 2,100 unit and integration tests (`gmdTest/`, about 1,900 of them fast) and about 300 end-to-end tests in tmux (`gmdE2eTest/`) |
-| Releases | By hand with the Release workflow, previews from `dev` and releases from `main`; 125 versions in `CHANGELOG.md` |
+| Releases | By hand with the Release workflow, previews from `dev` and releases from `main`; 126 versions in `CHANGELOG.md` |
 
 ## 1. Context view: who uses gmd, and what it talks to
 

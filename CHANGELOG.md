@@ -8,6 +8,11 @@ what is merged but in no preview yet. The next release heads it with its version
 
 ## [Unreleased]
 
+## [v1.23.1499.538] - 2026-12-07
+
+### Changed
+- Gmd is now built with the latest patch of the Autofac library (9.3.5); it behaves as before
+
 ## [v1.22.1496.556] - 2026-12-04
 
 ### New
