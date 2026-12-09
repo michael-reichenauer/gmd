@@ -34,6 +34,7 @@ interface ICommandView
     // The log drawn anew as it is, with no read of the repo, for what is drawn of the view's own
     // state, e.g. the mark of the commit to diff with
     void Redraw();
+
     void ToggleDetails();
     void ShowFilter();
 

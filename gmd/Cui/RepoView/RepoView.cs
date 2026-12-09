@@ -188,12 +188,14 @@ class RepoView : IRepoView, ICommandView, IRepoSnapshotHost, IRepoViewInputHost
 
     public Selection Selection => commitsView.Selection;
 
-    // What RepoViewInput needs from the view, see IRepoViewInputHost. The snapshot and the menus
-    // are replaced every time a repo is shown, the command classes are made once.
-    public IRepoSnapshot Snapshot => repo;
+    // What outlives a snapshot, which its snapshots read, see IRepoSnapshotHost
     public ShownHistory ShownHistory => shownHistory;
     public SearchMatches SearchMatches => searchMatches;
     public IReadOnlyList<HiddenBranchNews> HiddenNews => hiddenNews;
+
+    // What RepoViewInput needs from the view, see IRepoViewInputHost. The snapshot and the menus
+    // are replaced every time a repo is shown, the command classes are made once.
+    public IRepoSnapshot Snapshot => repo;
     public IRepoViewMenus Menus => menuService;
     public CommandContext Commands => commands;
 

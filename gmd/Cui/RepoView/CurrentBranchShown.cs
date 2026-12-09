@@ -6,9 +6,10 @@ using gmd.Server;
 // RepoViewInput takes the keys and the mouse. MainView puts it beside the start page.
 //
 // The rest is three namespaces below it, each using only those below itself (RepoViewLayerTest):
-// Menus, then Commands, which the menus and the keys run, which has the view as the
-// commands see it (ICommandView), then Model, what they all decide and say with (IRepoSnapshot). What decides rather than draws
-// is kept as plain classes with no view (Hoover, LogKeys, KeyHints, RepoReads), tested without a terminal.
+// Menus, then Commands, which the menus and the keys run, with the view as the commands see it
+// (ICommandView), then Model, what they all decide and say with (IRepoSnapshot). What decides rather
+// than draws is kept as plain classes with no view (Hoover, LogKeys, KeyHints, RepoReads), tested
+// without a terminal.
 namespace gmd.Cui.RepoView;
 
 // The branch the user is on is shown when it becomes current, however it became current: switched

@@ -247,8 +247,9 @@ Key types and flow:
   per user, each beside that user: `IRepoView`, above the class, is what `MainView` uses,
   `ICommandView` in `Commands/` what the commands and the menus use, there and not above the class
   since the view would otherwise use the commands and they the view, and `IRepoSnapshotHost` and
-  `IRepoViewInputHost` what its snapshots and its input read from it. `RepoViewLayerTest` checks the direction in the compiled code,
-  which the compiler does not: a type of `gmd.Cui.RepoView` is in scope in the three below it.
+  `IRepoViewInputHost` what its snapshots and its input read from it. `RepoViewLayerTest` checks
+  the direction in the compiled code, which the compiler does not: a type of `gmd.Cui.RepoView` is
+  in scope in the three below it.
   `RepoView.cs` is the main log view, i.e. reading and refreshing the shown repo
   and drawing it. `IRepoSnapshot` is the shown repo at one moment: the server's view repo (the
   `Repo` of the branches shown, which `ViewRepoCreator` makes) with its graph and the cursor's row,
