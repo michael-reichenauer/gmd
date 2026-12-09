@@ -1,4 +1,6 @@
 using gmd.Cui.Common;
+using gmd.Cui.Common.Content;
+using gmd.Cui.Common.Drawing;
 using gmd.Cui.RepoView;
 using gmd.Cui.RepoView.Model;
 using gmdTest.Fixtures;

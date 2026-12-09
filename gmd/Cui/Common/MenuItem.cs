@@ -1,3 +1,5 @@
+using gmd.Cui.Common.Drawing;
+
 namespace gmd.Cui.Common;
 
 // A normal menu item and base class for SubMenu and MenuSeparator

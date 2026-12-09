@@ -1,3 +1,5 @@
+using gmd.Cui.Common.Drawing;
+
 namespace gmd.Cui.Common;
 
 // Draws the menu items as the rows the menu view shows, i.e. the item text possibly truncated,

@@ -85,6 +85,6 @@ public class ConflictTypingTest
         );
     }
 
-    static string Shown(IReadOnlyList<gmd.Cui.Common.Text> rows) =>
+    static string Shown(IReadOnlyList<gmd.Cui.Common.Drawing.Text> rows) =>
         string.Join("\n", rows.Select(r => r.ToString().TrimEnd()));
 }

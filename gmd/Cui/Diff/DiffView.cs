@@ -1,6 +1,10 @@
 using gmd.Common;
 using gmd.Cui.App;
 using gmd.Cui.Common;
+using gmd.Cui.Common.Code;
+using gmd.Cui.Common.Content;
+using gmd.Cui.Common.Domain;
+using gmd.Cui.Common.Drawing;
 using gmd.Cui.Conflict;
 using gmd.Server;
 using Terminal.Gui.Input;
@@ -1691,7 +1695,7 @@ class DiffView : IDiffView
             : side.ToHighlight();
     }
 
-    static readonly Common.Color CursorColor = new(ColorName.Black, ColorName.White);
+    static readonly Common.Drawing.Color CursorColor = new(ColorName.Black, ColorName.White);
 
     // The cursor on a line: its number reversed, black on white, with the bar beside it and the
     // line itself as they are. A highlight of the whole side painted over the colors of the change.

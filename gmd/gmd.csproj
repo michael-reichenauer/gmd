@@ -32,7 +32,7 @@
   </ItemGroup>
 
   <!-- Oniguruma (libonigwrap), the native library the grammars that color code in a diff run their
-       regular expressions with (Cui/Common/CodeGrammars.cs), embedded for the platform built for, as a
+       regular expressions with (Cui/Common/Code/CodeGrammars.cs), embedded for the platform built for, as a
        release is, which OnigurumaLibrary writes out and loads when it is not beside gmd. The single
        file leaves native libraries beside it, which a release is not shipped with, and bundled, the
        .NET host extracts them as gmd starts, and gmd does not start at all where it cannot. -->

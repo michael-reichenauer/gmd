@@ -1,3 +1,5 @@
+using gmd.Cui.Common.Drawing;
+
 namespace gmd.Cui.Common;
 
 record KeyHint(string Key, string Text);

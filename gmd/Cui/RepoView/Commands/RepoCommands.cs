@@ -1,6 +1,8 @@
 using gmd.Common;
 using gmd.Cui.App;
 using gmd.Cui.Common;
+using gmd.Cui.Common.Browse;
+using gmd.Cui.Common.Domain;
 using gmd.Cui.Conflict;
 using gmd.Cui.RepoView.Model;
 using gmd.Cui.Start;

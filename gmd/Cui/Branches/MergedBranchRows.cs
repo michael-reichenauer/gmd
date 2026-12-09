@@ -1,5 +1,5 @@
 using System.Globalization;
-using gmd.Cui.Common;
+using gmd.Cui.Common.Drawing;
 using gmd.Cui.Worktrees;
 using gmd.Server;
 

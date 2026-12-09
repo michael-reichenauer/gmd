@@ -1,6 +1,7 @@
 using gmd.Common;
 using gmd.Cui.App;
 using gmd.Cui.Common;
+using gmd.Cui.Common.Drawing;
 using gmd.Cui.RepoView.Commands;
 using gmd.Cui.RepoView.Model;
 using gmd.Cui.Start;

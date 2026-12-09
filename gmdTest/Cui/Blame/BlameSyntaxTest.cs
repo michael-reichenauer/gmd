@@ -1,5 +1,5 @@
 using gmd.Cui.Blame;
-using gmd.Cui.Common;
+using gmd.Cui.Common.Drawing;
 using gmdTest.Fixtures;
 using ServerBlame = gmd.Server.Blame;
 using ServerBlameCommit = gmd.Server.BlameCommit;

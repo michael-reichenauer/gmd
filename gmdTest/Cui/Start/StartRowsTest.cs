@@ -1,4 +1,4 @@
-using gmd.Cui.Common;
+using gmd.Cui.Common.Drawing;
 using gmd.Cui.Start;
 using gmdTest.Fixtures;
 

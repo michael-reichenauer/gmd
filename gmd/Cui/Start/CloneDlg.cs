@@ -1,4 +1,5 @@
 using gmd.Cui.Common;
+using gmd.Cui.Common.Browse;
 
 // The start page, shown in the place of the log until a repository is opened: when gmd is started
 // outside one, or with -m. It lists the recent repositories and those in the start folder

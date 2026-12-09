@@ -7,7 +7,7 @@ namespace gmdTest.Fixtures;
 // a type without its namespace being named: every type a type names in its signatures, its attributes
 // and the bodies of its methods, and the type arguments of each. For the tests that keep a layer's
 // boundary, GitNamespaceTest, CuiLayerTest,
-// NamespaceLayerTest and RepoViewLayerTest.
+// NamespaceLayerTest, RepoViewLayerTest and CommonLayerTest.
 static class TypeUses
 {
     // Each use, as the type that uses and the type used, once per pair

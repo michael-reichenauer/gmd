@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Text;
 using gmd.Common;
 using gmd.Cui.Common;
+using gmd.Cui.Common.Domain;
 using gmd.Cui.Graphs;
 using gmd.Git;
 using gmd.Git.Private;

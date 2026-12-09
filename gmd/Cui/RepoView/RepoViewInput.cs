@@ -1,6 +1,7 @@
 using gmd.Cui.App;
 using gmd.Cui.Commits;
 using gmd.Cui.Common;
+using gmd.Cui.Common.Content;
 using gmd.Cui.Graphs;
 using gmd.Cui.RepoView.Commands;
 using gmd.Cui.RepoView.Menus;

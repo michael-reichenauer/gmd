@@ -1,4 +1,4 @@
-using gmd.Cui.Common;
+using gmd.Cui.Common.Content;
 using gmd.Cui.RepoView.Model;
 using gmd.Server;
 
