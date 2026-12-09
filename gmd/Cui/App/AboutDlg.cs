@@ -1,10 +1,10 @@
 using gmd.Common;
 using gmd.Cui.Common;
 
-// The parts of gmd's shell that are about gmd rather than about a repository, which the log view
-// and the start page both use: the application bar at the top (ApplicationBar), the Config, About
-// and Update dialogs, the help page and the issue report, which open in the browser, the view of
-// gmd's own log file (LogView), and a table of Unicode characters.
+// The parts of gmd's shell that are about gmd rather than about a repository, which the log view,
+// the start page and the diff, blame and conflict views use: the application bar at the top
+// (ApplicationBar), the Config, About and Update dialogs, the help page and the issue report, which
+// open in the browser, the view of gmd's own log file (LogView), and a table of Unicode characters.
 namespace gmd.Cui.App;
 
 interface IAboutDlg
