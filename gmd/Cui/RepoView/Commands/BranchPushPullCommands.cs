@@ -22,7 +22,7 @@ class BranchPushPullCommands : IBranchPushPullCommands
     readonly CommandContext context;
     readonly IProgress progress;
     readonly IStatusLine status;
-    readonly IRepoView repoView;
+    readonly ICommandView repoView;
     readonly IServer server;
 
     public BranchPushPullCommands(CommandContext context)

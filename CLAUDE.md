@@ -243,9 +243,11 @@ Key types and flow:
   only: the view itself in `RepoView/` (`RepoView`, its input, its writer, its keys), then `Menus/`
   (the `*Menu.cs`), then `Commands/` (the `*Commands` classes and `CommandContext`), and at the bottom
   `Model/`: what they all decide and say with, with no view (`Why`, `CommitRewrite`, `ForcePushes`,
-  `HiddenNews`, ...), and the view as the commands and the menus see it, `IRepoView` and
-  `IRepoSnapshot`, which are there and not above their classes since the view would otherwise use
-  the commands and they the view. `RepoViewLayerTest` checks the direction in the compiled code,
+  `HiddenNews`, ...), and the shown repo as they see it, `IRepoSnapshot`. The view is an interface
+  per user, each beside that user: `IRepoView`, above the class, is what `MainView` uses,
+  `ICommandView` in `Commands/` what the commands and the menus use, there and not above the class
+  since the view would otherwise use the commands and they the view, and `IRepoSnapshotHost` and
+  `IRepoViewInputHost` what its snapshots and its input read from it. `RepoViewLayerTest` checks the direction in the compiled code,
   which the compiler does not: a type of `gmd.Cui.RepoView` is in scope in the three below it.
   `RepoView.cs` is the main log view, i.e. reading and refreshing the shown repo
   and drawing it. `IRepoSnapshot` is the shown repo at one moment: the server's view repo (the

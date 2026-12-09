@@ -25,7 +25,7 @@ class BranchCreateCommands : IBranchCreateCommands
     readonly CommandContext context;
     readonly IProgress progress;
     readonly IStatusLine status;
-    readonly IRepoView repoView;
+    readonly ICommandView repoView;
     readonly IServer server;
     readonly IRepoConfigService repoConfig;
     readonly ICreateBranchDlg createBranchDlg;

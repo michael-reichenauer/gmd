@@ -15,13 +15,36 @@ using CommandContext = gmd.Cui.RepoView.Commands.CommandContext;
 
 namespace gmd.Cui.RepoView;
 
+// The log view as MainView, which puts the views together, uses it. The command classes and the
+// menus use it as ICommandView (in Commands, below the view), and its snapshots as IRepoSnapshotHost.
+interface IRepoView
+{
+    View View { get; }
+    View DetailsView { get; }
+    View ApplicationBarView { get; }
+    View KeyHintView { get; }
+
+    // The bar at the top, whose clicks the start page handles until a repo is shown
+    IApplicationBar ApplicationBar { get; }
+
+    Task<Result> ShowInitialRepoAsync(string path);
+
+    // Sizes the log, the details pane and the key-hint line to what is shown, e.g. after the key
+    // hints were turned on or off in the config
+    void UpdateLayout();
+
+    // The start page, shown in place of the log until a repo is: while it is shown, its keys are the
+    // ones on the key-hint line, and it is redrawn with the line, as the log is
+    void SetStartPage(View page, Func<IReadOnlyList<KeyHint>> hints);
+}
+
 // The main log view: the list of commits with the branch graph, the commit details below it, the
 // application bar above it and the key-hint line at the bottom. It owns the shown repo, i.e. reading it, refreshing it when git or
 // the working folder changes, and drawing the page the user is looking at.
 //
 // What the user does to it is in RepoViewInput (the keys and mouse buttons) and in the command
 // classes it dispatches to; where the hoovered branch is, is in Hoover.
-class RepoView : IRepoView, IRepoViewInputHost
+class RepoView : IRepoView, ICommandView, IRepoSnapshotHost, IRepoViewInputHost
 {
     static readonly TimeSpan fetchInterval = TimeSpan.FromMinutes(5);
 
@@ -37,7 +60,7 @@ class RepoView : IRepoView, IRepoViewInputHost
     static readonly TimeSpan worktreeStatusInterval = TimeSpan.FromSeconds(30);
 
     readonly IServer server;
-    readonly Func<IRepoView, Repo, IRepoSnapshot> newSnapshot;
+    readonly Func<IRepoSnapshotHost, Repo, IRepoSnapshot> newSnapshot;
     readonly Func<IRepoSnapshot, CommandContext, IRepoViewMenus> newMenuService;
     readonly Config config;
     readonly IUpdater updater;
@@ -88,7 +111,7 @@ class RepoView : IRepoView, IRepoViewInputHost
     internal RepoView(
         IServer server,
         IRepoWriter repoWriter,
-        Func<IRepoView, Repo, IRepoSnapshot> newSnapshot,
+        Func<IRepoSnapshotHost, Repo, IRepoSnapshot> newSnapshot,
         Func<CommandContext, IRepoCommands> newRepoCommands,
         Func<CommandContext, ICommitCommands> newCommitCommands,
         Func<CommandContext, IBranchCommands> newBranchCommands,
@@ -175,6 +198,8 @@ class RepoView : IRepoView, IRepoViewInputHost
     public CommandContext Commands => commands;
 
     public void ClearSelection() => commitsView.ClearSelection();
+
+    public void Redraw() => commitsView.SetNeedsDraw();
 
     // Said when the updater has installed a new version by itself, while gmd runs
     static void ShowUpdated(Version version) =>

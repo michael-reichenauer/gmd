@@ -52,7 +52,7 @@ class RepoCommands : IRepoCommands
 {
     readonly CommandContext context;
 
-    readonly IRepoView repoView;
+    readonly ICommandView repoView;
     readonly IServer server;
     readonly IProgress progress;
     readonly IStatusLine status;
