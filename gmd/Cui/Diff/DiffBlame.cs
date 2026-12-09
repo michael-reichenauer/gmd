@@ -1,6 +1,13 @@
 using gmd.Cui.Common;
 using gmd.Server;
 
+// The diff view: the changes of a commit, a range, a stash, a file's history or the working tree,
+// side by side, or in one column when narrow, with the list of files beside a wide one. DiffView is
+// the modal view; DiffSource is what it is given, since a diff is read with several different git
+// commands: how to read it again, and what may be done with it. DiffRowService turns the server's
+// diff into the rows, and with DiffSyntax, DiffContext and DiffLines it is plain code with no view,
+// tested without a terminal. On the uncommitted diff, lines can be discarded or left out of the
+// next commit. It opens the blame through IDiffBlame, which the Blame namespace above implements.
 namespace gmd.Cui.Diff;
 
 // Blames a file at a revision with the cursor on a line, which the blame view does when b is pressed

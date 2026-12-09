@@ -1,5 +1,11 @@
 using gmd.Cui.Common;
 
+// The start page, shown in the place of the log until a repository is opened: when gmd is started
+// outside one, or with -m. It lists the recent repositories and those in the start folder
+// (StartRepos, read off the disk with no git process), and offers to open a folder, clone or init
+// one, with the dialogs for the last two. StartRows is the layout and the index math of its items, with no
+// view, and StartView the view, its keys and its actions. It is no modal dialog: MainView hides the
+// log and shows the page, and a dialog opens over it.
 namespace gmd.Cui.Start;
 
 // What to clone and where to put it

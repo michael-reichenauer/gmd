@@ -8,14 +8,27 @@ using gmd.Server;
 using Terminal.Gui.ViewBase;
 using Runnable = Terminal.Gui.Views.Runnable;
 
+// The console UI: everything the user sees and does, drawn with Terminal.Gui. Its views and dialogs
+// are in the namespaces below this one, one per feature, which depend on each other one way only,
+// from RepoView (the log) down to Common (what they share). It reaches git only through the server
+// (IServer, see CuiLayerTest), and no layer below it knows of it or of Terminal.Gui.
+//
+// MainView alone is here itself: a type of this namespace is in scope in every namespace below it
+// with no using, so nothing else goes here.
 namespace gmd.Cui;
 
+// The view of the whole of gmd, as Program sees the UI: the one view it runs, from start to quit.
 interface IMainView
 {
     // The view Program runs, which the others are in
     Runnable View { get; }
 }
 
+// Puts the views together in one full screen view: the application bar, the log, or the start page
+// in its place until a repository is opened, the commit details and the key-hint line. Once the
+// main loop runs, it starts answering git's login questions (the askpass server, LoginDlg) and
+// shows the repository of the start folder, or the start page when that is none, when gmd was
+// started with -m, or when the repository fails to open.
 class MainView : IMainView
 {
     readonly IRepoView repoView;

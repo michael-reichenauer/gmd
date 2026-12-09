@@ -1,6 +1,10 @@
 using gmd.Common.Spelling;
 using gmd.Cui.Common;
 
+// The dialogs about tags, which the commit commands open: AddTagDlg asks for the name and message
+// of a new tag and whether to push it, and TagsDlg lists every tag of the repository, to show its
+// commit in the log, push it or remove it. The dialogs only ask; the command does the work,
+// through the server. TagRows draws the list's rows, tested without a terminal.
 namespace gmd.Cui.Tags;
 
 record TagInfo(string name, string message, bool isPush);

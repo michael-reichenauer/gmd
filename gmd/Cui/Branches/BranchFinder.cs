@@ -1,5 +1,10 @@
 using gmd.Server;
 
+// The dialogs of the branch commands: create, rename and delete a branch, move commits to a new
+// branch, set the branch of a commit by hand, find a branch to show, and Delete Merged Branches. A
+// dialog only asks and returns the answer; the command that opened it does the work, through the
+// server. What a dialog lists is decided and laid out by plain classes with no view (BranchFinder,
+// MergedBranchRows), tested without a terminal.
 namespace gmd.Cui.Branches;
 
 // Which branches the Find Branch dialog lists for what has been typed, best match first. A branch

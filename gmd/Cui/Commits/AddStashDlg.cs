@@ -1,5 +1,10 @@
 using gmd.Cui.Common;
 
+// Making and reading a commit: the commit dialog, which amends too, the squash and stash dialogs,
+// and the details pane below the log and the blame, with the message and the changed files of the
+// cursor's commit (CommitDetailsView). Which files a commit takes (CommitFiles), the message as
+// subject and body (CommitMessage) and the pane's rows (CommitDetailsRows) are plain classes with
+// no view, tested without a terminal.
 namespace gmd.Cui.Commits;
 
 interface IAddStashDlg
