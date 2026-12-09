@@ -1,5 +1,14 @@
 using gmd.Server;
 
+// The log view, gmd's main view: the commits of the branches the user chose to show, drawn with their
+// branch graph, and everything the user does there. Here is the view itself: RepoView reads the repo
+// from the server, refreshes it as git or the working folder changes and draws it (RepoWriter), and
+// RepoViewInput takes the keys and the mouse. MainView puts it beside the start page.
+//
+// The rest is three namespaces below it, each using only those below itself (RepoViewLayerTest):
+// Menus, then Commands, which the menus and the keys run, then Model, what they all decide and say
+// with and the view as the commands see it (IRepoView, IRepoSnapshot). What decides rather than draws
+// is kept as plain classes with no view (Hoover, LogKeys, KeyHints, RepoReads), tested without a terminal.
 namespace gmd.Cui.RepoView;
 
 // The branch the user is on is shown when it becomes current, however it became current: switched
