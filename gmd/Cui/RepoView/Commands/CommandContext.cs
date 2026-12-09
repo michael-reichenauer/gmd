@@ -15,7 +15,7 @@ namespace gmd.Cui.RepoView.Commands;
 // and Do hands it the snapshot as it starts, which it keeps until it ends.
 class CommandContext
 {
-    public CommandContext(IRepoView view, IServer server, IProgress progress, IStatusLine status)
+    public CommandContext(ICommandView view, IServer server, IProgress progress, IStatusLine status)
     {
         View = view;
         Server = server;
@@ -26,7 +26,7 @@ class CommandContext
     // The repo shown now, which every refresh replaces
     public IRepoSnapshot Snapshot => View.Snapshot;
 
-    public IRepoView View { get; }
+    public ICommandView View { get; }
     public IServer Server { get; }
     public IProgress Progress { get; }
     public IStatusLine Status { get; }

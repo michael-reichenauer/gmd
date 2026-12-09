@@ -23,7 +23,7 @@ class UndoCommands : IUndoCommands
     readonly CommandContext context;
     readonly IProgress progress;
     readonly IStatusLine status;
-    readonly IRepoView repoView;
+    readonly ICommandView repoView;
     readonly IServer server;
     readonly ILostWorkDlg lostWorkDlg;
     readonly IDiffView diffView;

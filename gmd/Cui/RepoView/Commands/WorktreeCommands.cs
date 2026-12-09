@@ -20,7 +20,7 @@ interface IWorktreeCommands
 class WorktreeCommands : IWorktreeCommands
 {
     readonly CommandContext context;
-    readonly IRepoView repoView;
+    readonly ICommandView repoView;
     readonly IProgress progress;
     readonly IStatusLine status;
     readonly IServer server;

@@ -4,8 +4,8 @@ namespace gmdTest.Cui.RepoView;
 
 // The log view is four namespaces, each using only those below it, so there is no cycle between them:
 // the view itself (gmd.Cui.RepoView: RepoView, its input, its writer) on top, then its menus, then the
-// commands they and the keys run, and at the bottom the model, what they all decide and say with, and
-// the view as the commands and the menus see it (IRepoView, IRepoSnapshot).
+// commands they and the keys run, with the view as the commands and the menus see it (ICommandView),
+// and at the bottom the model, what they all decide and say with (IRepoSnapshot).
 //
 // A type of the view is in scope in the three below it without a using, being in their parent
 // namespace, so the compiler says nothing of a use in the wrong direction, and this test does.
