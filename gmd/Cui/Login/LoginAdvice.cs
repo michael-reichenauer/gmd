@@ -1,5 +1,10 @@
 using gmd.Git;
 
+// Logging in to a remote. A git command gmd runs cannot ask on the terminal, which gmd owns, so
+// what git or ssh asks (a password, a passphrase, whether to trust a host) is brought here by the
+// askpass server and asked in LoginDlg, with LoginQuestion telling the questions apart by their
+// words. When a login fails, LoginAdvice says what to do about it, in gmd's words: the git layer
+// only says what failed (LoginError).
 namespace gmd.Cui.Login;
 
 // What to do about a login that failed, in gmd's words. The git layer tells what failed (LoginError):

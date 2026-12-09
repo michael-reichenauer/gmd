@@ -1,5 +1,10 @@
 using gmd.Cui.Common;
 
+// The drawn branch graph. GraphCreator lays out the branches of a view repo, the ones the user
+// chose to show, in columns, with the merge and branch-out connections between them, as a Graph: a
+// grid of signs and colors, one row per commit. GraphWriter writes a row of it as the runes of the
+// log view, and the web log draws the same graph as SVG. Named in the plural, since a namespace
+// gmd.Cui.Graph would hide the Graph type from the namespaces beside it.
 namespace gmd.Cui.Graphs;
 
 class Graph

@@ -2,6 +2,12 @@ using gmd.Cui.Common;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
 
+// The dialogs about git worktrees, which the worktree commands open: the list of the repository's
+// worktrees, to open, copy the path of or remove one (WorktreesDlg), and the dialogs that create
+// and remove one. WorktreeLocations is where a new worktree can be put, and WorktreeRows draws
+// the list's rows and holds the mark of a branch checked out in a worktree (WorktreeMarker), which
+// the log, the application bar and the merged branches show too. The dialogs only ask; the command
+// does the work, through the server.
 namespace gmd.Cui.Worktrees;
 
 // What the user asked for: the folder, the branch (an existing one, or a new one started from

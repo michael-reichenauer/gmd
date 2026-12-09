@@ -1,6 +1,11 @@
 using gmd.Cui.Common;
 using gmd.Cui.Graphs;
 
+// The log as a web page, which 'gmd --web-log' writes and a GitHub workflow publishes to GitHub
+// Pages. WebLogExport reads the repo as gmd does, with no terminal, and shows every active branch;
+// WebLogPage writes the page, made for a phone or a tablet, and GraphSvg draws the log view's own
+// graph (Graphs) as SVG rather than runes, which a browser does not join from row to row. It is
+// string work with no view, so it is tested with no terminal.
 namespace gmd.Cui.WebLog;
 
 // One row of the drawn branch graph as SVG, for the web log page. The graph is the log view's own,

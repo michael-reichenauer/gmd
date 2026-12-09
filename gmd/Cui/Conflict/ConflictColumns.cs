@@ -1,3 +1,10 @@
+// The conflict resolver: the two sides of a conflicted file, and the common ancestor when asked
+// for, in panes beside each other, with the file as it will be saved below them. ConflictWorkspace
+// opens it, one view over every conflicted file of a stopped merge, rebase, cherry-pick, revert or
+// am, one after the other, and asks to commit or continue once none is left. ConflictView is the
+// view, its keys and its actions; what the user decided per conflict (ConflictResolution), each
+// side's change (SideChanges, ConflictCombine) and the layout are plain classes, tested without a
+// terminal. The decisions go down to the server, which applies them and saves the file.
 namespace gmd.Cui.Conflict;
 
 // The widths of the resolver's source columns: two panes, or three when the common ancestor is

@@ -2,6 +2,11 @@ using System.Globalization;
 using gmd.Cui.Common;
 using gmd.Server;
 
+// Getting back what was lost: the dialogs of Recover Lost Commits (commits no branch reaches any
+// more), Restore Deleted Branch (branches gmd deleted) and Restore Discarded Changes (what a
+// discard threw away, and stashes dropped). Each is a list to pick a row from (ListDlg), which
+// returns what was picked for the command to act on, through the server, where the lost work is
+// found. The rows are drawn by the *Rows classes beside the dialogs, tested without a terminal.
 namespace gmd.Cui.Recovery;
 
 // The rows of the deleted branches dialog, kept apart from the dialog so they can be asserted without

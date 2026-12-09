@@ -1,5 +1,14 @@
 using Terminal.Gui.ViewBase;
 
+// What the features of the UI share, the bottom of gmd.Cui, which uses none of the namespaces
+// beside it. Here is gmd's hold on Terminal.Gui: the application and its main loop (UI,
+// MainLoopQueue), styled text and the colors (Text, Color), the scrollable list of rows nearly
+// every view is drawn in (ContentView), the menus, and the dialogs with their inputs (UIDialog,
+// ListDlg, MessageDlg). Here too are the status line and the key-hint line, the branch colors, the
+// grammars that color code, and the spell checking of the text inputs.
+//
+// Index math and decisions are kept apart from the views as plain classes (ContentScroll, MenuRows,
+// KeyHintLine and the like), so that they are tested without a terminal.
 namespace gmd.Cui.Common;
 
 // A rectangle drawn in one color, used to frame another view, e.g. a multi line text input. It is
