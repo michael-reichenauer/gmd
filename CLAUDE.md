@@ -239,13 +239,13 @@ Key types and flow:
   folder browse dialogs with their trees, finders and rows), which may use `Domain/`. Then the
   toolkit, `Common/` itself: `UI` and the main loop, `UIDialog` with its inputs, `MessageDlg`,
   `ListDlg`, the menus, the status line, the key hints and the spelling input, which are one cycle
-  (`UI` shows a `MessageDlg`, a `UIDialog`, whose inputs open a `Menu`, a `UIDialog` too), so they
-  stay one namespace. Below it `Content/` (`ContentView` and its index math) and `Code/` (the code
+  (`UI` shows a `MessageDlg`, a `DialogView` as a `UIDialog` is, which run through `UI`, and the
+  inputs of a `UIDialog` open a `Menu`, a `UIDialog` too), so they stay one namespace. Below it `Content/` (`ContentView` and its index math) and `Code/` (the code
   grammars), beside each other, and at the bottom `Drawing/` (`Text`, `Color`, `ColorSchemes`,
   `TextWidth`, `RowSearch`, `LineWords`, `CodeSpan`). `CommonLayerTest` checks the direction in the
   compiled code, and that only `Domain/` and `Browse/` name a type of the server or of git, so the
   toolkit stays one for any app. A file using `Text` or `Color` has `using gmd.Cui.Common.Drawing;`;
-  where it has `using Terminal.Gui.Drawing;` too, `Color` is both, and an alias says which
+  where it has `using Terminal.Gui.Drawing;` too and names `Color`, that is both, and an alias says which
   (`using Color = gmd.Cui.Common.Drawing.Color;`).
 - `Cui/Start/` — the start page, shown in place of the log until a repo is opened: when gmd is
   started outside one, or with `-m`. `StartRepos` is what it lists, the recent repos and those in the
@@ -258,10 +258,13 @@ Key types and flow:
   only: the view itself in `RepoView/` (`RepoView`, its input, its writer, its keys), then `Menus/`
   (the `*Menu.cs`), then `Commands/` (the `*Commands` classes and `CommandContext`), and at the bottom
   `Model/`: what they all decide and say with, with no view (`Why`, `CommitRewrite`, `ForcePushes`,
-  `HiddenNews`, ...), and the view as the commands and the menus see it, `IRepoView` and
-  `IRepoSnapshot`, which are there and not above their classes since the view would otherwise use
-  the commands and they the view. `RepoViewLayerTest` checks the direction in the compiled code,
-  which the compiler does not: a type of `gmd.Cui.RepoView` is in scope in the three below it.
+  `HiddenNews`, ...), and the shown repo as they see it, `IRepoSnapshot`. The view is an interface
+  per user, each beside that user: `IRepoView`, above the class, is what `MainView` uses,
+  `ICommandView` in `Commands/` what the commands and the menus use, there and not above the class
+  since the view would otherwise use the commands and they the view, and `IRepoSnapshotHost` and
+  `IRepoViewInputHost` what its snapshots and its input read from it. `RepoViewLayerTest` checks
+  the direction in the compiled code, which the compiler does not: a type of `gmd.Cui.RepoView` is
+  in scope in the three below it.
   `RepoView.cs` is the main log view, i.e. reading and refreshing the shown repo
   and drawing it. `IRepoSnapshot` is the shown repo at one moment: the server's view repo (the
   `Repo` of the branches shown, which `ViewRepoCreator` makes) with its graph and the cursor's row,

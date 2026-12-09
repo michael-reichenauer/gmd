@@ -1,4 +1,3 @@
-using gmd.Cui.Common;
 using gmd.Cui.Common.Drawing;
 
 namespace gmd.Cui.Blame;

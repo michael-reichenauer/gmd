@@ -1,6 +1,7 @@
 // The scrollable list of rows nearly every view is drawn in, the log, the diff, the menus and the
 // dialogs (ContentView), with where it is scrolled to (ContentScroll) and what is selected
-// (ContentSelection) as index math with no view. It knows nothing of the application above it.
+// (ContentSelection) as index math with no view, and the keys and the wheel it scrolls by
+// (LetterArrows, Wheel). It knows nothing of the application above it.
 namespace gmd.Cui.Common.Content;
 
 // Where a ContentView is scrolled to: the first shown row, the row the cursor is on, and how many
