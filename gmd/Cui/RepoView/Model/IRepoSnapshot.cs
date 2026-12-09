@@ -22,7 +22,7 @@ interface IRepoSnapshot
     IReadOnlyList<Branch> GetCommitBranches(bool isAll);
 
     // The shows and hides Backspace can undo, and what the last search found, both of which
-    // outlive this snapshot, see IRepoView
+    // outlive this snapshot, see IRepoSnapshotHost
     ShownHistory ShownHistory { get; }
     SearchMatches SearchMatches { get; }
 

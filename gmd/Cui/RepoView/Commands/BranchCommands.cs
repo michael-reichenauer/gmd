@@ -42,7 +42,7 @@ class BranchCommands : IBranchCommands
     readonly CommandContext context;
     readonly IProgress progress;
     readonly IStatusLine status;
-    readonly IRepoView repoView;
+    readonly ICommandView repoView;
     readonly IServer server;
     readonly IDiffView diffView;
     readonly IBranchColorService branchColorService;

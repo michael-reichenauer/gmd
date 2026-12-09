@@ -71,7 +71,7 @@ class CommitCommands : ICommitCommands
     readonly IBlameView blameView;
     readonly IAddTagDlg addTagDlg;
     readonly IAddStashDlg addStashDlg;
-    readonly IRepoView repoView;
+    readonly ICommandView repoView;
     readonly ITagsDlg tagsDlg;
     readonly DiffMark diffMark;
     readonly LeftOutLines leftOut;
@@ -386,7 +386,7 @@ class CommitCommands : ICommitCommands
     {
         var repo = context.Snapshot;
         diffMark.Set(repo.Path, commitId);
-        repoView.View.SetNeedsDraw();
+        repoView.Redraw();
         var sid = commitId.Sid();
         status.Info(
             $"Marked {sid} for a diff ({DiffMark.Marker}): Diff with {sid} in the menu of another commit diffs the two"
@@ -397,7 +397,7 @@ class CommitCommands : ICommitCommands
     {
         var sid = diffMark.IdIn(context.Snapshot.Path).Sid();
         diffMark.Clear();
-        repoView.View.SetNeedsDraw();
+        repoView.Redraw();
         status.Info($"Unmarked {sid} for a diff");
     }
 
