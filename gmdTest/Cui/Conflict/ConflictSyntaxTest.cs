@@ -1,4 +1,5 @@
 using gmd.Cui.Common;
+using gmd.Cui.Common.Drawing;
 using gmd.Cui.Conflict;
 using gmd.Server;
 using gmdTest.Fixtures;

@@ -1,4 +1,5 @@
 using gmd.Cui.Common;
+using gmd.Cui.Common.Drawing;
 
 // The drawn branch graph. GraphCreator lays out the branches of a view repo, the ones the user
 // chose to show, in columns, with the merge and branch-out connections between them, as a Graph: a

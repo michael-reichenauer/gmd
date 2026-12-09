@@ -1,4 +1,4 @@
-using gmd.Cui.Common;
+using gmd.Cui.Common.Drawing;
 using gmd.Cui.Graphs;
 
 // The log as a web page, which 'gmd --web-log' writes and a GitHub workflow publishes to GitHub

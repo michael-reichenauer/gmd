@@ -1,4 +1,4 @@
-using gmd.Cui.Common;
+using gmd.Cui.Common.Domain;
 using gmd.Cui.RepoView.Model;
 using gmd.Server;
 using gmdTest.Fixtures;

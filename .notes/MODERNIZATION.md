@@ -662,12 +662,14 @@ Add new open issues and findings here as work lands; keep them short and drop th
     the tests with them; see CLAUDE.md. The folders depend on each other one way only since: the
     shell's shared parts are in `App/`, `MainView` is alone in `Cui/`, and `CommitDlg`,
     `FindBranchDlg` and `ApplicationBar` no longer reach into `RepoView`.
-  - `Cui/Common` is three things: the widget toolkit (ContentView, UIDialog and its views, Menu,
-    ListDlg, MessageDlg, the browse dialogs, Text, Color), app services (UI, Progress, StatusLine,
-    Confirm, BranchColorService, which needs the server's repo) and the spelling input helpers.
-    Splitting it is for the Terminal.Gui 2.x port, which it would make smaller: 19 of its 36 files
-    touch Terminal.Gui, 18 more outside it, nearly all of those through `Key`, `Dim` / `Pos` and
-    `Application.RequestStop`.
+  - *Done 2026-12-09:* `Cui/Common` held 66 files in one namespace, and is six now, each using only
+    those below it (`CommonLayerTest`): `Domain/` and `Browse/`, the only two that know the server's
+    repo or git, the toolkit in `Common/` itself, `Content/` and `Code/`, and `Drawing/`; see
+    CLAUDE.md. The toolkit's 34 files are still one namespace, being one cycle: `UI` shows a
+    `MessageDlg`, a `UIDialog`, whose text inputs open a `Menu`, a `UIDialog` that uses `UI`, and
+    `Progress` and the status line hang on the same. Cutting it into the shell, the dialogs and the
+    menus needs that cycle broken first, with interfaces for the message boxes `UI` shows and the
+    context menu of the inputs; not started.
   - *Done 2026-10-14:* `RepoView.cs` schedules refreshes, and a read that finished after a newer one
     showed the older repo again: a status read started before a refresh and done after it, two
     refreshes at once (a command's is not held back by the flag a change's is), or a show or hide by

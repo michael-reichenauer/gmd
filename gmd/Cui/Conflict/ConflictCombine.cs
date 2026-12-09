@@ -1,5 +1,5 @@
 using DiffPlex;
-using gmd.Cui.Common;
+using gmd.Cui.Common.Drawing;
 using gmd.Server;
 
 namespace gmd.Cui.Conflict;

@@ -1,5 +1,5 @@
 using System.Globalization;
-using gmd.Cui.Common;
+using gmd.Cui.Common.Drawing;
 using gmd.Server;
 
 // Getting back what was lost: the dialogs of Recover Lost Commits (commits no branch reaches any

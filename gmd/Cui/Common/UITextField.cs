@@ -1,5 +1,6 @@
 using System.Drawing;
 using gmd.Common.Spelling;
+using gmd.Cui.Common.Drawing;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
 using Terminal.Gui.Views;

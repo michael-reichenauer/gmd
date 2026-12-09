@@ -1,3 +1,4 @@
+using gmd.Cui.Common.Drawing;
 using Terminal.Gui.ViewBase;
 
 namespace gmd.Cui.Common;
@@ -62,7 +63,7 @@ class Marquee
         {
             var bar = new string(' ', position) + new string('●', blockWidth);
             Common
-                .Text.Magenta("[" + bar.PadRight(barWidth) + "]")
+                .Drawing.Text.Magenta("[" + bar.PadRight(barWidth) + "]")
                 .ToText()
                 .Subtext(0, Viewport.Width, isFillRest: true)
                 .Draw(this, 0, 0);

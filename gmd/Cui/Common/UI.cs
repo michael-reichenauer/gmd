@@ -1,4 +1,5 @@
 using System.Drawing;
+using gmd.Cui.Common.Drawing;
 using Terminal.Gui.App;
 using Terminal.Gui.Drivers;
 using Terminal.Gui.Input;

@@ -28,7 +28,7 @@ public class ApplicationBarTest
 
         Assert.AreEqual("Merging: 1 conflict ", ApplicationBar.GetOperation(merge).ToString());
         Assert.AreEqual("Rebasing 3/7: 2 conflicts ", ApplicationBar.GetOperation(rebase).ToString());
-        Assert.AreEqual(gmd.Cui.Common.Color.BrightRed, ApplicationBar.GetOperation(merge).Fragments[0].Color);
+        Assert.AreEqual(gmd.Cui.Common.Drawing.Color.BrightRed, ApplicationBar.GetOperation(merge).Fragments[0].Color);
     }
 
     // Yellow once resolved, saying what finishes it: a merge is committed, a rebase continued
@@ -40,6 +40,6 @@ public class ApplicationBarTest
 
         Assert.AreEqual("Merging: commit to finish ", ApplicationBar.GetOperation(merge).ToString());
         Assert.AreEqual("Rebasing: continue to finish ", ApplicationBar.GetOperation(rebase).ToString());
-        Assert.AreEqual(gmd.Cui.Common.Color.Yellow, ApplicationBar.GetOperation(merge).Fragments[0].Color);
+        Assert.AreEqual(gmd.Cui.Common.Drawing.Color.Yellow, ApplicationBar.GetOperation(merge).Fragments[0].Color);
     }
 }

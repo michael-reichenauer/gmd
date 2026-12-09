@@ -1,6 +1,8 @@
 using System.Drawing;
 using gmd.Common;
 using gmd.Cui.Common;
+using gmd.Cui.Common.Domain;
+using gmd.Cui.Common.Drawing;
 using gmd.Cui.Worktrees;
 using gmd.Installation;
 using gmd.Server;
@@ -50,7 +52,7 @@ class ApplicationBar : View, IApplicationBar
 
     readonly UILabel label;
     readonly List<Text> items = [];
-    Text rowName = Common.Text.Empty;
+    Text rowName = Common.Drawing.Text.Empty;
     Rectangle bounds = Rectangle.Empty;
     bool isUpdateShown;
 
@@ -78,13 +80,13 @@ class ApplicationBar : View, IApplicationBar
         // Initialize some text values
         Enumerable
             .Range(0, Enum.GetNames(typeof(ApplicationBarItem)).Length)
-            .ForEach(i => items.Add(Common.Text.Empty));
-        items[(int)ApplicationBarItem.Gmd] = Common.Text.BrightMagenta(" Gmd ");
-        items[(int)ApplicationBarItem.Space] = Common.Text.Empty;
+            .ForEach(i => items.Add(Common.Drawing.Text.Empty));
+        items[(int)ApplicationBarItem.Gmd] = Common.Drawing.Text.BrightMagenta(" Gmd ");
+        items[(int)ApplicationBarItem.Space] = Common.Drawing.Text.Empty;
         // The search only once there is a repo to search, i.e. not on the start page, see SetRepo
-        items[(int)ApplicationBarItem.Search] = Common.Text.Empty;
-        items[(int)ApplicationBarItem.Help] = Common.Text.BrightCyan(" ? ");
-        items[(int)ApplicationBarItem.Close] = Common.Text.White("X");
+        items[(int)ApplicationBarItem.Search] = Common.Drawing.Text.Empty;
+        items[(int)ApplicationBarItem.Help] = Common.Drawing.Text.BrightCyan(" ? ");
+        items[(int)ApplicationBarItem.Close] = Common.Drawing.Text.White("X");
 
         UpdateView();
 
@@ -153,20 +155,28 @@ class ApplicationBar : View, IApplicationBar
         items[(int)ApplicationBarItem.Repo] = GetRepoPath(repo);
         SetCurrentBranch(repo);
         items[(int)ApplicationBarItem.Status] = !repo.Status.IsOk
-            ? Common.Text.Dark(", ").Yellow("©").Dark($"{repo.Status.ChangesCount}")
-            : Common.Text.Empty;
+            ? Common.Drawing.Text.Dark(", ").Yellow("©").Dark($"{repo.Status.ChangesCount}")
+            : Common.Drawing.Text.Empty;
         items[(int)ApplicationBarItem.Behind] =
-            behindCount > 0 ? Common.Text.Dark(", ").BrightBlue("▼").Dark($"{behindCount}") : Common.Text.Empty;
+            behindCount > 0
+                ? Common.Drawing.Text.Dark(", ").BrightBlue("▼").Dark($"{behindCount}")
+                : Common.Drawing.Text.Empty;
         items[(int)ApplicationBarItem.Ahead] =
-            aheadCount > 0 ? Common.Text.Dark(", ").Green("▲").Dark($"{aheadCount}") : Common.Text.Empty;
+            aheadCount > 0
+                ? Common.Drawing.Text.Dark(", ").Green("▲").Dark($"{aheadCount}")
+                : Common.Drawing.Text.Empty;
         // The hidden branches with something new. A star rather than the hollow ▼ it was, which was
         // easily taken for ▼, the commits to pull on the shown branches.
         items[(int)ApplicationBarItem.HiddenNews] =
-            hiddenNewsCount > 0 ? Common.Text.Dark(", ").BrightBlue("✦").Dark($"{hiddenNewsCount}") : Common.Text.Empty;
+            hiddenNewsCount > 0
+                ? Common.Drawing.Text.Dark(", ").BrightBlue("✦").Dark($"{hiddenNewsCount}")
+                : Common.Drawing.Text.Empty;
         items[(int)ApplicationBarItem.Stash] =
-            stashCount > 0 ? Common.Text.Dark(", ").White("ß").Dark($"{stashCount}") : Common.Text.Empty;
+            stashCount > 0
+                ? Common.Drawing.Text.Dark(", ").White("ß").Dark($"{stashCount}")
+                : Common.Drawing.Text.Empty;
         items[(int)ApplicationBarItem.Worktrees] = GetWorktrees(repo);
-        items[(int)ApplicationBarItem.Search] = Common.Text.Dark("[Ϙ Search]");
+        items[(int)ApplicationBarItem.Search] = Common.Drawing.Text.Dark("[Ϙ Search]");
         UpdateView();
     }
 
@@ -177,7 +187,7 @@ class ApplicationBar : View, IApplicationBar
     internal static Text GetOperation(Server.Status status)
     {
         if (!status.IsMerging)
-            return Common.Text.Empty;
+            return Common.Drawing.Text.Empty;
 
         var doing = status.Operation switch
         {
@@ -194,11 +204,11 @@ class ApplicationBar : View, IApplicationBar
         if (status.Conflicted > 0)
         {
             var conflicts = $"{status.Conflicted} conflict{(status.Conflicted == 1 ? "" : "s")}";
-            return Common.Text.BrightRed($"{doing}: {conflicts}").Dark(" ");
+            return Common.Drawing.Text.BrightRed($"{doing}: {conflicts}").Dark(" ");
         }
 
         return Common
-            .Text.Yellow($"{doing}: {(status.IsFinishedByCommit ? "commit" : "continue")} to finish")
+            .Drawing.Text.Yellow($"{doing}: {(status.IsFinishedByCommit ? "commit" : "continue")} to finish")
             .Dark(" ");
     }
 
@@ -208,9 +218,9 @@ class ApplicationBar : View, IApplicationBar
     {
         var others = repo.OtherWorktrees();
         if (others.Count == 0)
-            return Common.Text.Empty;
+            return Common.Drawing.Text.Empty;
 
-        var text = Common.Text.Dark(", ");
+        var text = Common.Drawing.Text.Dark(", ");
         text = others.Any(w => w.HasChanges)
             ? text.Yellow(WorktreeRows.WorktreeMarker)
             : text.White(WorktreeRows.WorktreeMarker);
@@ -221,7 +231,7 @@ class ApplicationBar : View, IApplicationBar
     // highlighted with ← → or the mouse is named on the key-hint line, as what the keys act on
     public void SetRow(Text name)
     {
-        Text item = name.Length > 0 ? Common.Text.Add(name).Dark(" ") : Common.Text.Empty;
+        Text item = name.Length > 0 ? Common.Drawing.Text.Add(name).Dark(" ") : Common.Drawing.Text.Empty;
         if (item.Fragments.SequenceEqual(rowName.Fragments))
             return;
 
@@ -232,30 +242,32 @@ class ApplicationBar : View, IApplicationBar
     void UpdateView()
     {
         isUpdateShown = RunningGmd.Current.IsUpdateAvailable(config.Releases);
-        items[(int)ApplicationBarItem.Update] = isUpdateShown ? Common.Text.BrightGreen("⇓ ") : Common.Text.Empty;
+        items[(int)ApplicationBarItem.Update] = isUpdateShown
+            ? Common.Drawing.Text.BrightGreen("⇓ ")
+            : Common.Drawing.Text.Empty;
 
         // The row's name is the one item left out when the bar is too narrow for it, rather than the
         // search, the help and the close at the end being cut off; the commit details name it too
         items[(int)ApplicationBarItem.Row] = rowName;
-        items[(int)ApplicationBarItem.Space] = Common.Text.Empty;
+        items[(int)ApplicationBarItem.Space] = Common.Drawing.Text.Empty;
         if (items.Sum(t => t.Length) > bounds.Width - 1)
-            items[(int)ApplicationBarItem.Row] = Common.Text.Empty;
+            items[(int)ApplicationBarItem.Row] = Common.Drawing.Text.Empty;
         items[(int)ApplicationBarItem.Space] = GetSpace();
 
-        label.Text = Common.Text.Add(items);
+        label.Text = Common.Drawing.Text.Add(items);
     }
 
     Text GetSpace()
     {
         var count = items.Sum(t => t.Length);
         var space = new string(' ', Math.Max(0, bounds.Width - count - 1));
-        return Common.Text.White(space);
+        return Common.Drawing.Text.White(space);
     }
 
     static Text GetRepoPath(Server.Repo repo)
     {
         var path = repo.Path.Length <= maxRepoLength ? repo.Path : $"┅{repo.Path[^maxRepoLength..]}";
-        return Common.Text.Dark($"{path}, ");
+        return Common.Drawing.Text.Dark($"{path}, ");
     }
 
     void SetCurrentBranch(Server.Repo repo)
@@ -265,12 +277,12 @@ class ApplicationBar : View, IApplicationBar
         { // Current branch is shown
             var color = branchColorService.GetColor(repo, currentBranch);
             items[(int)ApplicationBarItem.CurrentBranch] = Common
-                .Text.White("●")
+                .Drawing.Text.White("●")
                 .Color(color, currentBranch.NiceNameUnique);
         }
         else
         { // No Current branch
-            items[(int)ApplicationBarItem.CurrentBranch] = Common.Text.Empty;
+            items[(int)ApplicationBarItem.CurrentBranch] = Common.Drawing.Text.Empty;
         }
     }
 }

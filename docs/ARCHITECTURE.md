@@ -111,7 +111,9 @@ namespace uses one above it, so there is no cycle between them (`NamespaceLayerT
 layer's (`GitNamespaceTest`), and the UI's way down, which reaches git only through `IServer`
 (`CuiLayerTest`; it may still use the git layer's value types, such as `WebLinks`, `RefName` and
 `DiffOptions`, which the dashed arrow shows), and the four namespaces of the log view, the view,
-its menus, its commands and their model, each using only those below it (`RepoViewLayerTest`). The UI is
+its menus, its commands and their model, each using only those below it (`RepoViewLayerTest`), and
+the six of what the features share, `gmd.Cui.Common`, where only the top two know the repo
+(`CommonLayerTest`). The UI is
 nearly two thirds of the code, and its largest files are over 1,000 lines (`DiffView.cs`,
 `ConflictView.cs`, `CommitCommands.cs`). Because registration is by convention, a second class
 implementing an interface silently takes over its resolution, and a stateful class shared by several

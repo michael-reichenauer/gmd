@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
-using gmd.Cui.Common;
+using gmd.Cui.Common.Code;
+using gmd.Cui.Common.Drawing;
 
 namespace gmdTest.Fixtures;
 

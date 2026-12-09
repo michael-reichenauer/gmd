@@ -232,6 +232,21 @@ Key types and flow:
   `gmd.Cui` is in scope in every folder below it without a using, so nothing else goes there. A
   folder that would be named as a type is named in the plural, `Graphs/`: a namespace
   `gmd.Cui.Graph` would hide the `Graph` type from every namespace below `gmd.Cui`.
+- `Cui/Common/` — what the features share, in six namespaces, a folder each but the toolkit, which
+  use one another one way only. On top, the two that know the repo, the server's model and the git
+  layer's value types: `Domain/` (`Confirm`, `BranchColorService`, `ChangedFileText`,
+  `OperationText`, `LeftOutLines`, `RefNameValidation`, `ForcePush`) and `Browse/` (the file and
+  folder browse dialogs with their trees, finders and rows), which may use `Domain/`. Then the
+  toolkit, `Common/` itself: `UI` and the main loop, `UIDialog` with its inputs, `MessageDlg`,
+  `ListDlg`, the menus, the status line, the key hints and the spelling input, which are one cycle
+  (`UI` shows a `MessageDlg`, a `UIDialog`, whose inputs open a `Menu`, a `UIDialog` too), so they
+  stay one namespace. Below it `Content/` (`ContentView` and its index math) and `Code/` (the code
+  grammars), beside each other, and at the bottom `Drawing/` (`Text`, `Color`, `ColorSchemes`,
+  `TextWidth`, `RowSearch`, `LineWords`, `CodeSpan`). `CommonLayerTest` checks the direction in the
+  compiled code, and that only `Domain/` and `Browse/` name a type of the server or of git, so the
+  toolkit stays one for any app. A file using `Text` or `Color` has `using gmd.Cui.Common.Drawing;`;
+  where it has `using Terminal.Gui.Drawing;` too, `Color` is both, and an alias says which
+  (`using Color = gmd.Cui.Common.Drawing.Color;`).
 - `Cui/Start/` — the start page, shown in place of the log until a repo is opened: when gmd is
   started outside one, or with `-m`. `StartRepos` is what it lists, the recent repos and those in the
   start folder, read off the disk with no git process (`GitDir.IsRoot`); `StartRows` lays it out and
@@ -274,11 +289,11 @@ Key types and flow:
   out item gives; the help and the README write `Shift-P` in their text. Item names are
   plain, with no slashes, and end in " ..." only when the item asks for something before it runs.
 - `Cui/Graphs/` — `GraphCreator`, `Graph` and `GraphWriter` turn a `Repo` into the drawn
-  branch graph. A branch's color is `BranchColorService`'s (`Cui/Common/`): picked the first time
+  branch graph. A branch's color is `BranchColorService`'s (`Cui/Common/Domain/`): picked the first time
   gmd sees the branch, unlike its parent's and its siblings' (`BranchColorPicker`), and remembered in
   the repo config, the colors of branches gone forgotten, so that nothing done around a branch, a
   show, a push, a sibling squash merged away, changes its color. Keep it so: the user relies on it.
-- `Cui/Common/ContentView.cs` — the scrollable list of rows nearly every view is drawn in (log,
+- `Cui/Common/Content/ContentView.cs` — the scrollable list of rows nearly every view is drawn in (log,
   diff, blame, conflict, menus, dialogs). Rows are either handed to the constructor or fetched while
   drawing through a `GetContentCallback`, so a large repo is never materialized as text. Such a
   view learns how many rows there are only as it draws, so whoever makes its rows anew calls
@@ -326,14 +341,14 @@ makes it modal, so a key it does not handle does nothing rather than reaching th
 register a letter with `RegisterLetterHandler`, which takes both cases, as its menu writes it.
 
 - **`Cui/Diff/`** — `DiffRowService` turns a `CommitDiff` into `DiffRows`, a changed line's words
-  compared with `LineWords` (in `Cui/Common`, as the resolver's `SideChanges` uses it too; the two
+  compared with `LineWords` (in `Cui/Common/Drawing`, as the resolver's `SideChanges` uses it too; the two
   are the only users of DiffPlex), marked only where the two lines are mostly alike. A change's removed and added lines are paired by position, never by likeness: `FilePatch`
   pairs them the same way, and that is what decides where a line kept ends up when part of a change
   is committed or discarded, so the view would otherwise show one file and commit another. The rows
   are side by side, or in one column (`isOneColumn`) on a narrow view, and `DiffFileList` is the list
   of files drawn beside a wide diff. `DiffSyntax` colors the code of the rows as they are drawn, each
   side of a file line after line, a hunk starting afresh: the grammars are TextMateSharp's
-  (`Cui/Common/CodeGrammars`, the scopes turned into gmd's colors by `CodeScopes`), whose regular
+  (`Cui/Common/Code/CodeGrammars`, the scopes turned into gmd's colors by `CodeScopes`), whose regular
   expressions run on a native library a release embeds and `OnigurumaLibrary` writes out and loads,
   rather than the .NET host's extraction, which can stop gmd from starting. Nothing is colored
   wherever it cannot be loaded, nor in the 16 colors.
@@ -355,7 +370,7 @@ register a letter with `RegisterLetterHandler`, which takes both cases, as its m
   `Blame/`, which is above it), and `⇧l` in the blame shows the file's history at the line's commit;
   each is a modal view on top of the other, which `Esc` closes back to it. `BlameSyntax` colors the
   code with the diff's grammars, the whole file from its top rather than hunk by hunk
-  (`Cui/Common/CodeLines`), under the same `ColorCode` setting; both draw the spans with
+  (`Cui/Common/Code/CodeLines`), under the same `ColorCode` setting; both draw the spans with
   `Text.WithCode`, which leaves text in any color but white alone, so an uncommitted line stays
   bright yellow.
 - **`Cui/Conflict/`** — the two/three-pane resolver. `ConflictResolution` holds what the user decided
@@ -613,7 +628,7 @@ A paste from the terminal (bracketed paste) is gmd's to place: `UI.Paste` puts i
 keys go to (`IPasteTarget`), since 2.x gives it to the view it last recorded as focused, which in a
 dialog just opened is the inside of its frame, and drops it where no input has the keys.
 
-The colors are names (`ColorName`, `Cui/Common/Color.cs`), drawn in the RGB of the `Palette` in use:
+The colors are names (`ColorName`, `Cui/Common/Drawing/Color.cs`), drawn in the RGB of the `Palette` in use:
 dark (Campbell) or light, picked by the terminal's own background, which 2.x asks the terminal for,
 or the 16 colors of the terminal's theme on black, as gmd looked with 1.x, for a terminal of 16
 colors and the setting `Colors` ("auto", "dark", "light", "16"). The views Terminal.Gui draws, e.g.

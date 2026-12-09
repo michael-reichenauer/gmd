@@ -2,7 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using gmd.Common;
-using gmd.Cui.Common;
+using gmd.Cui.Common.Drawing;
 using gmd.Cui.Graphs;
 using gmd.Server;
 using WebHost = gmd.Git.WebHost;

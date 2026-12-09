@@ -1,4 +1,7 @@
 using gmd.Cui.Common;
+using gmd.Cui.Common.Browse;
+using gmd.Cui.Common.Domain;
+using gmd.Cui.Common.Drawing;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
 

@@ -1,6 +1,8 @@
 using gmd.Cui.Blame;
 using gmd.Cui.Commits;
 using gmd.Cui.Common;
+using gmd.Cui.Common.Browse;
+using gmd.Cui.Common.Domain;
 using gmd.Cui.Diff;
 using gmd.Cui.RepoView.Model;
 using gmd.Cui.Tags;
