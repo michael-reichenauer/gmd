@@ -1,7 +1,7 @@
 namespace gmd.Cui.Common;
 
-// The layout of a UIChoice, a row of options of which one is picked, 'Colors: ◙ auto  □ dark  □ 16':
-// its text, which option a column is on and which one Space steps to. Index math with no view.
+// The layout of a UIChoice, a row of options of which one is picked, 'Colors: ◙ auto  □ dark  □ light
+// □ 16': its text, which option a column is on and which one Space steps to. Index math with no view.
 class ChoiceRow
 {
     const string Picked = "◙";

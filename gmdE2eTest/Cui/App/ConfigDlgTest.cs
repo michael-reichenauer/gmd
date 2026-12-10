@@ -29,7 +29,8 @@ public class ConfigDlgTest
         gmd.Send("Space");
         gmd.WaitFor("Colors: □ auto  ◙ dark  □ light  □ 16");
 
-        // Up leaves the row for the box above, which Space unticks, and Down, Down the one below
+        // Up leaves the row for the box above, which Space ticks, and Down, Down the one below, which
+        // it unticks
         gmd.Send("Up");
         gmd.WaitForStable();
         gmd.Send("Space");
