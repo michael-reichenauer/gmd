@@ -8,27 +8,59 @@ namespace gmdE2eTest.Cui.App;
 [TestClass]
 public class ConfigDlgTest
 {
-    // Tab, or an arrow key the open list of Colors has no use for, which Terminal.Gui 2.x moves the
-    // focus with, moves it out of the list to a field beside, and the list closes. It closed as the
-    // focus left it, within Terminal.Gui's change of the focus, and put the focus back on its field,
-    // which 2.x threw on: gmd crashed.
+    // Colors is a row of its options, which Space steps through as it ticks the boxes around it, and
+    // the arrow keys move past as they do past a box. It was a drop-down list, which opened as the
+    // arrows reached it and kept them, so that only Tab got out of it. OK saves the option picked.
     [TestMethod]
-    [DataRow("Tab")]
-    [DataRow("Left")]
-    public async Task TestAKeyThatLeavesTheOpenListClosesIt(string key)
+    public async Task TestSpaceStepsThroughColorsAndTheArrowsMovePastIt()
+    {
+        using var repo = await E2eRepo.CreateAsync();
+        var home = TempHome.Create(); // The session's from here on, deleted with it
+        using var gmd = TmuxSession.StartGmd(home, repo.Path);
+        gmd.WaitFor("Initial");
+        OpenConfig(gmd);
+        var (x, y) = TmuxSession.PositionOf(gmd.WaitFor("Colors: □ auto  □ dark  □ light  ◙ 16"), "Colors:");
+
+        // A click on its name gives the row the focus, and picks nothing
+        gmd.Click(x, y);
+        gmd.WaitForStable();
+        gmd.Send("Space");
+        gmd.WaitFor("Colors: ◙ auto  □ dark  □ light  □ 16");
+        gmd.Send("Space");
+        gmd.WaitFor("Colors: □ auto  ◙ dark  □ light  □ 16");
+
+        // Up leaves the row for the box above, which Space ticks, and Down, Down the one below, which
+        // it unticks
+        gmd.Send("Up");
+        gmd.WaitForStable();
+        gmd.Send("Space");
+        gmd.WaitFor("◙ Show key hints at the bottom of the log");
+        gmd.Send("Down");
+        gmd.WaitForStable();
+        gmd.Send("Down");
+        gmd.WaitForStable();
+        gmd.Send("Space");
+        var screen = gmd.WaitFor("□ Color the code by its language");
+        StringAssert.Contains(screen, "Colors: □ auto  ◙ dark  □ light  □ 16", "The arrows left Colors as it was");
+
+        gmd.Send("Enter");
+        gmd.WaitUntilGone("General:");
+        StringAssert.Contains(File.ReadAllText(Path.Join(home.Path, ".gmdconfig")), "\"Colors\": \"dark\"");
+    }
+
+    // A click on an option of Colors picks that one
+    [TestMethod]
+    public async Task TestAClickOnAnOptionOfColorsPicksIt()
     {
         using var repo = await E2eRepo.CreateAsync();
         using var gmd = TmuxSession.StartGmd(repo);
         gmd.WaitFor("Initial");
         OpenConfig(gmd);
-        var (x, y) = TmuxSession.PositionOf(gmd.WaitFor("Colors:"), "▼");
+
+        var (x, y) = TmuxSession.PositionOf(gmd.WaitFor("Colors:"), "light");
         gmd.Click(x, y);
-        gmd.WaitFor("│light ");
 
-        gmd.Send(key);
-
-        StringAssert.Contains(gmd.WaitUntilGone("│light "), "Colors:", "The dialog is still up");
-        Assert.IsTrue(gmd.IsRunning);
+        gmd.WaitFor("Colors: □ auto  □ dark  ◙ light  □ 16");
     }
 
     // Sharing the branch structure pushes to origin, so turning it on says what is pushed first, and

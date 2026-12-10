@@ -20,7 +20,7 @@ enum InputMarkers
 record MouseEvent(int X, int Y, MouseFlags Flags);
 
 // Builds and shows a dialog: the Add* methods add the views (in UILabel.cs, UITextField.cs,
-// UITextView.cs, UIComboTextField.cs, UIButton.cs, UICheckBox.cs, ContentView.cs and BorderView.cs)
+// UITextView.cs, UIComboTextField.cs, UIButton.cs, UICheckBox.cs, UIChoice.cs, ContentView.cs and BorderView.cs)
 // that the dialog is made of, and Show() puts them into a DialogView and runs it modally until a
 // button closes it.
 class UIDialog
@@ -224,6 +224,14 @@ class UIDialog
         var checkBox = new UICheckBox(name, isChecked) { X = x, Y = y };
         views.Add(checkBox);
         return checkBox;
+    }
+
+    // A row of options to pick one of, the label first: 'Colors: ◙ auto  □ dark  □ light  □ 16'
+    internal UIChoice AddChoice(int x, int y, string label, IReadOnlyList<string> options, string option)
+    {
+        var choice = new UIChoice(label, options, option) { X = x, Y = y };
+        views.Add(choice);
+        return choice;
     }
 
     // The border goes under the view it frames: the last view added is the one a mouse event finds,
