@@ -1,5 +1,5 @@
 {"tag":"v1.24.1501.413","published":"2026-12-09T07:07:21Z","preview":true,"assets":{"gmd.exe":1,"gmdSetup.exe":0,"gmd_linux":0,"gmd_linux_arm64":2,"gmd_linux_x64":1,"gmd_osx_arm64":1,"gmd_windows":0,"SHA256SUMS":2}}
-{"tag":"v1.23.1499.538","published":"2026-12-07T09:12:15Z","preview":false,"assets":{"gmd.exe":0,"gmdSetup.exe":0,"gmd_linux":1,"gmd_linux_arm64":3,"gmd_linux_x64":48,"gmd_osx_arm64":1,"gmd_windows":2,"SHA256SUMS":52}}
+{"tag":"v1.23.1499.538","published":"2026-12-07T09:12:15Z","preview":false,"assets":{"gmd.exe":0,"gmdSetup.exe":0,"gmd_linux":3,"gmd_linux_arm64":3,"gmd_linux_x64":49,"gmd_osx_arm64":1,"gmd_windows":2,"SHA256SUMS":53}}
 {"tag":"v1.22.1496.556","published":"2026-12-04T09:29:18Z","preview":false,"assets":{"gmd.exe":0,"gmdSetup.exe":0,"gmd_linux":1,"gmd_linux_arm64":4,"gmd_linux_x64":33,"gmd_osx_arm64":1,"gmd_windows":1,"SHA256SUMS":37}}
 {"tag":"v1.22.1496.509","published":"2026-12-04T08:41:07Z","preview":true,"assets":{"gmd.exe":1,"gmdSetup.exe":0,"gmd_linux":0,"gmd_linux_arm64":3,"gmd_linux_x64":2,"gmd_osx_arm64":1,"gmd_windows":0,"SHA256SUMS":4}}
 {"tag":"v1.22.1492.613","published":"2026-11-30T10:26:52Z","preview":true,"assets":{"gmd.exe":1,"gmdSetup.exe":0,"gmd_linux":0,"gmd_linux_arm64":3,"gmd_linux_x64":1,"gmd_osx_arm64":1,"gmd_windows":0,"SHA256SUMS":3}}
