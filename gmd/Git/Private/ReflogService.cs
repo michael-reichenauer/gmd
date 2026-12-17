@@ -47,7 +47,8 @@ class ReflogService : IReflogService
     }
 
     // What the other worktrees call the HEAD of the worktree in the folder: 'main-worktree/HEAD' for
-    // the main one and 'worktrees/<name>/HEAD' for a linked one, named as its git dir is
+    // the main one and 'worktrees/<name>/HEAD' for a linked one, named as its git dir is. The folder
+    // is the root of the worktree, as every wd is.
     internal static string OwnHeadName(string wd) =>
         GitDir.Resolve(wd) is GitDirInfo { IsLinkedWorktree: true } info
             ? $"worktrees/{Path.GetFileName(info.GitDirPath)}/HEAD"

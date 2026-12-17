@@ -88,6 +88,10 @@ public class GitIntegrationTest
 
         // And from the linked worktree, where HEAD is its own and the main worktree's has a name
         var linked = repo.WorktreePath("dev");
+        Assert.AreEqual(
+            "worktrees/" + Path.GetFileName(linked) + "/HEAD",
+            gmd.Git.Private.ReflogService.OwnHeadName(linked)
+        );
         refs = Value(await repo.Git.GetReflogAsync(linked)).Select(e => e.Ref).Distinct().ToList();
 
         CollectionAssert.AreEquivalent(
