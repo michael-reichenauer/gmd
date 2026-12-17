@@ -56,6 +56,12 @@ left, or had that one merged into it. After the graph, each row has:
 
 - the subject, after `●` for the commit checked out, `©` for uncommitted
   changes, or `▲` and `▼` for a commit not yet pushed or pulled
+- for a merge with a message below its subject, a dark `╮`, the graph's
+  sign of a branch merged in, and the first line of that message in place
+  of the subject, which only names the branch merged, as the graph shows
+  already. `l` shows the subjects instead, and again the descriptions, as
+  does **Show a merge's description in the log, not its subject** in
+  **Config ...** in the repo menu.
 - the branch tips, e.g. `(● main)` for the branch you are on, `(dev)`, or
   `(^/main)` for main on origin; and the tags, e.g. `[v1.0]`
 - the commit id, the author and the date
@@ -273,6 +279,7 @@ menus and the line at the bottom write `⇧p`, ⇧ being Shift.
 | f, /       | Search and filter the commits                              |
 | n, Shift-N | The next and the previous match of the last search         |
 | r, F5      | Refresh, and fetch from the remote                         |
+| l          | Show a merge's subject, or what its message says it is of  |
 | w          | Open the worktrees dialog                                  |
 | o          | Open, clone or init a repository; 1-9 opens a recent one   |
 | y          | Go to the current branch, showing it if it is hidden       |
@@ -340,6 +347,7 @@ selects them too, in any terminal.
 | ⌂      | Commit and branch checked out in another worktree            |
 | ß      | Stash based on commit                                        |
 | ±      | Commit marked for a diff (Mark for Diff, in the commit menu) |
+| ╮ text | A merge, saying what it is of in place of its subject (l)    |
 | ▲      | Commit not yet pushed (green subject)                        |
 | ▼      | Commit not yet pulled (blue subject)                         |
 | ✓      | Branch squash or rebase merged on origin, deleted there      |

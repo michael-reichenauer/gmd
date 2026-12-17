@@ -478,6 +478,7 @@ public class MenuItemsTest
             Search ...  [f]
             Next Match  [n]  (disabled)
             Previous Match  [⇧n]  (disabled)
+            Show Merge Subjects  [l]
             Refresh  [r]
             Worktrees ...  [w]
             Delete Merged Branches ...

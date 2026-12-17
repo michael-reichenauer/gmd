@@ -1,3 +1,4 @@
+using gmd.Common;
 using gmd.Cui.Common.Content;
 using gmd.Cui.Common.Domain;
 using gmd.Cui.Common.Drawing;
@@ -84,6 +85,71 @@ public class RepoWriterTest
 
         StringAssert.Contains(FirstRow(new FakeRepoSnapshot(repo), 120), "x┅(^)(● main)");
     }
+
+    // A merge's subject only names the branch merged, which the graph shows, so its row says the
+    // first line of its message below the subject instead, after a mark, with a list's '- ' and
+    // the trailers left out
+    [TestMethod]
+    public async Task TestAMergeShowsTheFirstLineBelowItsSubject()
+    {
+        Assert.AreEqual(
+            """
+            ┣┬┺ ● ╮ The log shows what a merge is of                            (^)(● main) c3000000 Test Author    2024-10-15 12:00
+            ┣     Second                                                                    c2000000 Test Author    2024-10-15 11:58
+            ┗╯    Initial                                                                   c1000000 Test Author    2024-10-15 11:57
+            """,
+            Page(await DescribedMerge(), 120)
+        );
+    }
+
+    // The mark is dim, and the description in the color the subject would have
+    [TestMethod]
+    public async Task TestAMergeDescriptionHasTheColorOfTheSubject()
+    {
+        var row = Rows(await DescribedMerge(), 120, currentIndex: 1)[0]; // The cursor's row has its own colors
+
+        StringAssert.Contains(TextColors.Of(row), " D WWW WWW WWWWW ");
+    }
+
+    // Turned off, with l or in the Config dialog, a merge shows its subject as every other row
+    [TestMethod]
+    public async Task TestAMergeShowsItsSubjectWhenDescriptionsAreTurnedOff()
+    {
+        var config = new Config { ShowMergeDescriptions = false };
+
+        var row = Rows(await DescribedMerge(), 120, config: config)[0].ToString();
+
+        StringAssert.Contains(row, "● Merge branch 'dev' into main ");
+    }
+
+    // A commit that is no merge shows its subject whatever is below it
+    [TestMethod]
+    public async Task TestOnlyAMergeShowsItsDescription()
+    {
+        var repo = await new RepoBuilder()
+            .Commit("c1", "Subject\n\nMore about it")
+            .BranchWithRemote("main", "c1", isCurrent: true)
+            .ViewRepoAsync();
+
+        StringAssert.Contains(FirstRow(new FakeRepoSnapshot(repo), 120), "● Subject ");
+    }
+
+    static async Task<FakeRepoSnapshot> DescribedMerge() =>
+        new FakeRepoSnapshot(
+            await new RepoBuilder()
+                .Commit(
+                    "c3",
+                    "Merge branch 'dev' into main\n\n- The log shows what a merge is of\n- And more\n\nCo-Authored-By: A <a@b.c>",
+                    "c2",
+                    "d1"
+                )
+                .Commit("d1", "Work on dev", "c1")
+                .Commit("c2", "Second", "c1")
+                .Commit("c1", "Initial")
+                .BranchWithRemote("main", "c3", isCurrent: true)
+                .LocalBranch("dev", "d1")
+                .ViewRepoAsync()
+        );
 
     // A subject too long for the column is cut to leave the tips and tags up to 20 columns, half
     // each when both need more. It left them 6, as it took their widths before they were set, so at
@@ -528,9 +594,15 @@ public class RepoWriterTest
         string hooverBranch = "",
         int hooverIndex = -1,
         Selection? selection = null,
-        DiffMark? diffMark = null
+        DiffMark? diffMark = null,
+        Config? config = null
     ) =>
-        new RepoWriter(new BranchColorService(new FakeRepoConfig()), new GraphWriter(), diffMark ?? new DiffMark())
+        new RepoWriter(
+            new BranchColorService(new FakeRepoConfig()),
+            new GraphWriter(),
+            diffMark ?? new DiffMark(),
+            config ?? new Config()
+        )
             .ToPage(view, firstRow, count, currentIndex, hooverBranch, hooverIndex, width, selection ?? NoSelection)
             .ToList();
 

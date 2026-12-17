@@ -12,6 +12,7 @@ class Config
     public bool AllowPreview { get; set; } = false;
     public bool SpellCheck { get; set; } = true;
     public bool ShowKeyHints { get; set; } = true; // The line at the bottom of the log view
+    public bool ShowMergeDescriptions { get; set; } = true; // A merge's row in the log says the first line below its subject, l
     public bool ShowDiffFileList { get; set; } = true; // The list of files beside a wide diff, l
     public bool ShowConflictFileList { get; set; } = true; // The conflicted files beside the resolver, l
     public string Colors { get; set; } = "auto"; // "auto", "dark", "light" or "16", see Palette

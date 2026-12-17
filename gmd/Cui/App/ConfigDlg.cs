@@ -30,7 +30,7 @@ class ConfigDlg : IConfigDlg
     public ConfigChange Show(string repoPath)
     {
         int width = 60;
-        int height = 26;
+        int height = 27;
 
         var repoConf = repoConfig.Get(repoPath);
         var dlg = new UIDialog("Config", width, height);
@@ -54,15 +54,16 @@ class ConfigDlg : IConfigDlg
         isAutoUpdate.Enabled = manager == null;
         isAllowPreview.Enabled = manager == null;
         var isSpellCheck = dlg.AddCheckBox(1, 13, "Spell check commit messages", config.SpellCheck);
-        var isShowKeyHints = dlg.AddCheckBox(1, 14, "Show key hints at the bottom of the log", config.ShowKeyHints);
-        var isAddGmdToPath = dlg.AddCheckBox(1, 15, "Add gmd to PATH environment variable", IsGmdAddedToPathVariable());
+        var isMergeDescriptions = dlg.AddCheckBox(1, 14, MergeDescriptionsText, config.ShowMergeDescriptions);
+        var isShowKeyHints = dlg.AddCheckBox(1, 15, "Show key hints at the bottom of the log", config.ShowKeyHints);
+        var isAddGmdToPath = dlg.AddCheckBox(1, 16, "Add gmd to PATH environment variable", IsGmdAddedToPathVariable());
         isAddGmdToPath.Visible = !Build.IsDevInstance() && Build.IsWindows;
 
         // The palette, see Palette.Choose: a row Space steps through, as it ticks the boxes around it
-        var colors = dlg.AddChoice(1, 17, "Colors:", Palette.Settings, config.Colors);
-        dlg.AddLabel(1, 18, Text.Dark("auto picks dark or light by the terminal's background,"));
-        dlg.AddLabel(1, 19, Text.Dark("16 is the 16 colors of the terminal's theme"));
-        var isColorCode = dlg.AddCheckBox(1, 21, "Color the code by its language", config.ColorCode);
+        var colors = dlg.AddChoice(1, 18, "Colors:", Palette.Settings, config.Colors);
+        dlg.AddLabel(1, 19, Text.Dark("auto picks dark or light by the terminal's background,"));
+        dlg.AddLabel(1, 20, Text.Dark("16 is the 16 colors of the terminal's theme"));
+        var isColorCode = dlg.AddCheckBox(1, 22, "Color the code by its language", config.ColorCode);
 
         if (!dlg.ShowOkCancel())
             return new ConfigChange(false, false);
@@ -96,6 +97,7 @@ class ConfigDlg : IConfigDlg
             c.AutoUpdate = isAutoUpdate.Checked;
             c.AllowPreview = isAllowPreview.Checked;
             c.SpellCheck = isSpellCheck.Checked;
+            c.ShowMergeDescriptions = isMergeDescriptions.Checked;
             c.ShowKeyHints = isShowKeyHints.Checked;
             c.Colors = colors.Option;
             c.ColorCode = isColorCode.Checked;
@@ -107,6 +109,7 @@ class ConfigDlg : IConfigDlg
         return new ConfigChange(isNamesChanged, isShowNewBranches.Checked && !repoConf.ShowNewBranches);
     }
 
+    internal const string MergeDescriptionsText = "Show a merge's description in the log, not its subject";
     internal const string ShowNewBranchesText = "Show new branches automatically";
     internal const string ShareCheckBoxText = "Share the branch structure with others using gmd";
     const string ShareTitle = "Share Branch Structure";

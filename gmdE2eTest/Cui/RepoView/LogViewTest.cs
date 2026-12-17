@@ -35,6 +35,42 @@ public class LogViewTest
         );
     }
 
+    // A merge whose message says more than its subject shows the first line of that, after a mark,
+    // since the subject only names the branch, as the graph does. l shows the subject as it was, and
+    // back, saying so on the status line, and is kept as a setting.
+    [TestMethod]
+    public async Task TestLTogglesAMergesDescriptionAndItsSubject()
+    {
+        using var repo = await TempRepo.CreateAsync();
+        var t = TempRepo.BaseTime;
+        await repo.CommitFileAtAsync("a.txt", "a\n", "Initial", t);
+        await repo.GitAsync("checkout -q -b dev");
+        await repo.CommitFileAtAsync("dev.txt", "one\n", "Work on dev", t.AddMinutes(1));
+        await repo.GitAsync("checkout -q main");
+        await repo.CommitFileAtAsync("b.txt", "b\n", "Add b", t.AddMinutes(2));
+        string[] merge = ["merge", "--no-ff", "-m", "Merge branch 'dev' into main", "-m", "- The log says more", "dev"];
+        repo.GitAt(merge, t.AddMinutes(3));
+        var home = TempHome.Create(); // The session's from here on, deleted with it
+        using var gmd = TmuxSession.StartGmd(home, repo.Path);
+
+        Assert.AreEqual(
+            """
+            ┣╮ ● ╮ The log says more                                              (● main) c24d2d69 Test User      2024-10-15 12:03
+            ┣    Add b                                                                     5964c8f5 Test User      2024-10-15 12:02
+            """,
+            ScreenText.Rows(gmd.WaitFor("Initial"), repo.Path, 2, 2)
+        );
+
+        gmd.Send("l");
+        var screen = gmd.WaitFor("● Merge branch 'dev' into main");
+        Assert.AreEqual("Merges show their subject, l shows their description", ScreenText.LastLine(screen).Trim());
+        StringAssert.Contains(File.ReadAllText(Path.Join(home.Path, ".gmdconfig")), "\"ShowMergeDescriptions\": false");
+
+        gmd.Send("l");
+        screen = gmd.WaitFor("● ╮ The log says more");
+        Assert.AreEqual("Merges show their description, l shows their subject", ScreenText.LastLine(screen).Trim());
+    }
+
     // The guard on every other end-to-end test: that the redirected HOME actually took, i.e. that
     // gmd wrote its state into the throwaway home rather than into the developer's. If another
     // write anchored on SpecialFolder.UserProfile is ever added, this is where it shows up.

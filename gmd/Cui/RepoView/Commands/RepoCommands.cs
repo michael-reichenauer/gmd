@@ -20,6 +20,7 @@ interface IRepoCommands
     void ShowLog();
     void CopyLog();
     void SearchFilterRepo();
+    void ToggleMergeDescriptions();
     void ShowBrowseRepoDialog();
     void UpdateRelease();
     void Clone();
@@ -157,6 +158,19 @@ class RepoCommands : IRepoCommands
     public void SuggestImprovement() => issueReport.OpenAsync(IssueKind.Suggestion).RunInBackground();
 
     public void ShowLog() => logView.Show();
+
+    // Whether a merge's row says the first line of its message below the subject, or the subject as
+    // every other row does, kept as a setting
+    public void ToggleMergeDescriptions()
+    {
+        config.Set(c => c.ShowMergeDescriptions = !c.ShowMergeDescriptions);
+        repoView.Redraw();
+        status.Info(
+            config.ShowMergeDescriptions
+                ? "Merges show their description, l shows their subject"
+                : "Merges show their subject, l shows their description"
+        );
+    }
 
     // As much of the end of the log as a bug report takes, see LogFile.MaxCopyLength, which is the
     // whole of it unless it has grown large
