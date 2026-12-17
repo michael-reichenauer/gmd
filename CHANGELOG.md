@@ -8,6 +8,10 @@ what is merged but in no preview yet. The next release heads it with its version
 
 ## [Unreleased]
 
+### Improved
+- **Colors** in **Config ...** is now a row of its four options, auto, dark, light and 16, with the picked one marked as the check boxes are: `Space` picks the next one, and a click or a tap picks the one clicked
+- The arrow keys now move past **Colors** to the settings above and below it; it was a list that opened as they reached it and kept them, so that only `Tab` got out of it
+
 ## [v1.23.1499.538] - 2026-12-07
 
 ### Changed
