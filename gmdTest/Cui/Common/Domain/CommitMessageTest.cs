@@ -12,7 +12,7 @@ public class CommitMessageTest
         Assert.AreEqual("What it is of", Description("Merge branch 'dev'\n\nWhat it is of\n\nAnd more"));
     }
 
-    // gmd's own merges list what the branch changes, and git's 'merge --log' the commits merged
+    // gmd's own merges list what the branch changes, some right below the subject
     [TestMethod]
     public void TestAListsMarkIsLeftOutAndTheItemEndsAtTheNext()
     {
@@ -36,6 +36,48 @@ public class CommitMessageTest
         Assert.AreEqual("", Description("Merge branch 'dev'"));
         Assert.AreEqual("", Description("Merge branch 'dev'\n\nCo-Authored-By: A <a@b.c>\nClaude-Session: x"));
         Assert.AreEqual("Text", Description("Merge branch 'dev'\n\nText\nCo-Authored-By: A <a@b.c>"));
+    }
+
+    // 'git merge --log' lists the subjects of the commits merged below a line naming the branch
+    [TestMethod]
+    public void TestTheFirstCommitOfAMergeLogIsTaken()
+    {
+        Assert.AreEqual(
+            "Add login",
+            Description("Merge branch 'topic'\n\n* topic:\n  Add login\n  Fix cart total\n  Bump version")
+        );
+    }
+
+    // The files that conflicted, which git leaves in the message of a merge committed with no
+    // editor, as comments, and an older git with no '#', say nothing of what the merge is of
+    [TestMethod]
+    public void TestTheConflictedFilesAreNoDescription()
+    {
+        Assert.AreEqual("", Description("Merge branch 'dev'\n\n# Conflicts:\n#\tsrc/app.js"));
+        Assert.AreEqual("", Description("Merge branch 'dev'\n\nConflicts:\n\tsrc/app.js"));
+        Assert.AreEqual("Text", Description("Merge branch 'dev'\n\nText\n\n# Conflicts:\n#\tsrc/app.js"));
+    }
+
+    // A subject wrapped over two lines is not its own description
+    [TestMethod]
+    public void TestASubjectThatGoesOnIsPassedOver()
+    {
+        Assert.AreEqual("", Description("Merge remote-tracking branch 'origin/feature/x'\ninto release/2.0"));
+        Assert.AreEqual("Text", Description("Merge remote-tracking branch 'origin/x'\ninto release/2.0\n\nText"));
+    }
+
+    [TestMethod]
+    public void TestATrailerNotKnownByNameIsNoDescriptionEither()
+    {
+        Assert.AreEqual("", Description("Merged in feature/x (pull request #12)\n\nApproved-by: Anna Berg"));
+        Assert.AreEqual("", Description("Merge branch 'x' into 'main'\n\nSee merge request group/repo!12"));
+        Assert.AreEqual("Note: it is text", Description("Merge branch 'dev'\n\nNote: it is text"));
+    }
+
+    [TestMethod]
+    public void TestTabsAndRunsOfSpacesBecomeOneSpace()
+    {
+        Assert.AreEqual("One two three", Description("Merge branch 'dev'\n\nOne\ttwo   three"));
     }
 
     // A release's merge has the release notes, which start with a heading
