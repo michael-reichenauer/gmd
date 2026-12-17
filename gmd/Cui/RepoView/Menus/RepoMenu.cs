@@ -109,6 +109,9 @@ class RepoMenu : IRepoMenu
                 () => repo.SearchMatches.IsActive,
                 () => NoSearch
             )
+            .Item(config.ShowMergeDescriptions ? "Show Merge Subjects" : "Show Merge Descriptions", "l", () =>
+                cmds.ToggleMergeDescriptions()
+            )
             .Item("Refresh", "r", () => cmds.RefreshAndFetch())
             .Item("Worktrees ...", "w", () => commands.WorktreeCmds.ShowWorktrees())
             .Item("Delete Merged Branches ...", "", () => commands.CreateCmds.DeleteMergedBranches())

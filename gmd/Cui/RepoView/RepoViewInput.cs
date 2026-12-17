@@ -142,6 +142,7 @@ class RepoViewInput
         // Back to the branches shown before the last show or hide, as a browser goes back a page
         commitsView.RegisterKeyHandler(Key.Backspace, () => BranchCmds.UndoShowOrHide());
         commitsView.RegisterKeyHandler(Key.W, () => WorktreeCmds.ShowWorktrees());
+        commitsView.RegisterKeyHandler(Key.L, () => Cmd.ToggleMergeDescriptions());
 
         commitsView.RegisterKeyHandler(Key.Enter, OnKeyEnter);
         commitsView.RegisterKeyHandler(Key.Tab, host.ToggleDetailsFocus);

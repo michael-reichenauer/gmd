@@ -1,3 +1,4 @@
+using gmd.Common;
 using gmd.Cui.Common.Content;
 using gmd.Cui.Common.Domain;
 using gmd.Cui.Common.Drawing;
@@ -24,7 +25,8 @@ interface IRepoWriter
 
 // Writes the rows of the log that the view shows now: for each commit the graph (GraphWriter), the
 // margin markers (diff mark or stash, checked out, ahead or behind), the subject with the branch
-// tips and tags, the short id, the author and the time. The log view asks it for a page of rows as
+// tips and tags, the short id, the author and the time. A merge says what it is of rather than its
+// subject, see SubjectOf. The log view asks it for a page of rows as
 // it draws, so only the rows on screen are ever made as text. The cursor's and a selection's
 // highlights are put on here as well, and the hoovered branch is passed on to the graph to show.
 class RepoWriter : IRepoWriter
@@ -34,14 +36,24 @@ class RepoWriter : IRepoWriter
     readonly IBranchColorService branchColorService;
     readonly IGraphWriter graphWriter;
     readonly DiffMark diffMark;
+    readonly Config config;
+
+    // Before a merge's description, shown in place of its subject, so that it is not taken for one
+    internal const string MergeMarker = "⇠ ";
 
     // The widths of a row's columns for one view width, worked out once per page: the graph is cut
     // to leave room for the text, and as the view gets narrower the author and time are narrowed,
     // the id is dropped, and then the author and time too, the subject taking what is left.
     record Columns(int Subject, int Sid, int Author, int Time, int GraphWidth);
 
-    public RepoWriter(IBranchColorService branchColorService, IGraphWriter graphWriter, DiffMark diffMark)
+    public RepoWriter(
+        IBranchColorService branchColorService,
+        IGraphWriter graphWriter,
+        DiffMark diffMark,
+        Config config
+    )
     {
+        this.config = config;
         this.branchColorService = branchColorService;
         this.graphWriter = graphWriter;
         this.diffMark = diffMark;
@@ -75,6 +87,7 @@ class RepoWriter : IRepoWriter
         var isBranchDetached = crb.IsDetached;
         var markedId = diffMark.IdIn(repo.Path);
         Columns cw = ColumnWidths(repo, width);
+        var isMergeDescriptions = config.ShowMergeDescriptions;
 
         // Branch? prevBranch = null;
         for (int i = firstRow; i < firstRow + count; i++)
@@ -92,7 +105,7 @@ class RepoWriter : IRepoWriter
             WriteAheadBehindMarker(markers, c);
 
             var text = new TextBuilder();
-            WriteSubjectColumn(text, cw, c, crb, branchTips);
+            WriteSubjectColumn(text, cw, c, crb, branchTips, isMergeDescriptions);
             WriteSid(text, cw, c);
             WriteAuthor(text, cw, c);
             WriteTime(text, cw, c);
@@ -251,10 +264,11 @@ class RepoWriter : IRepoWriter
         Columns cw,
         Commit c,
         Branch currentRowBranch,
-        IReadOnlyDictionary<string, TextBuilder> branchTips
+        IReadOnlyDictionary<string, TextBuilder> branchTips,
+        bool isMergeDescriptions
     )
     {
-        Text subjectText = GetSubjectText(c, currentRowBranch);
+        Text subjectText = GetSubjectText(c, currentRowBranch, isMergeDescriptions);
         Text tagsText = GetTagsText(c);
         var tipsText = GetTipsText(c, branchTips);
 
@@ -313,45 +327,56 @@ class RepoWriter : IRepoWriter
         text.Add(subText.Subtext(0, maxWidth - 1, true)).Dark("┅");
     }
 
-    static Text GetSubjectText(Commit c, Branch currentRowBranch)
+    // The subject in the color of what the commit is: of the cursor's branch or another, not pushed,
+    // not pulled, replaced ... A merge with a message below its subject, which only names the branch
+    // merged, as the graph does, says the first line of that instead, after a mark, unless turned
+    // off (Config.ShowMergeDescriptions, the key l)
+    static Text GetSubjectText(Commit c, Branch currentRowBranch, bool isMergeDescriptions)
     {
         var text = new TextBuilder();
+        var description = isMergeDescriptions ? CommitMessage.MergeDescription(c) : "";
+        var subject = c.Subject;
+        if (description != "")
+        {
+            text.Dark(MergeMarker);
+            subject = description;
+        }
 
         if (c.Id == Repo.EmptyRepoCommitId)
         {
-            text.Dark(c.Subject);
+            text.Dark(subject);
         }
         else if (c.IsConflicted)
         {
-            text.BrightRed(c.Subject);
+            text.BrightRed(subject);
         }
         else if (c.IsUncommitted)
         {
-            text.BrightYellow(c.Subject);
+            text.BrightYellow(subject);
         }
         else if (c.IsAhead)
         {
-            text.BrightGreen(c.Subject);
+            text.BrightGreen(subject);
         }
         else if (c.IsBehind)
         {
-            text.BrightBlue(c.Subject);
+            text.BrightBlue(subject);
         }
         else if (c.IsReplaced)
         { // The old version of a branch rewritten here, which a force push replaces
-            text.Dark(c.Subject);
+            text.Dark(subject);
         }
         else if (c.Id == Repo.TruncatedLogCommitId)
         {
-            text.Dark(c.Subject);
+            text.Dark(subject);
         }
         else if (c.BranchPrimaryName == currentRowBranch.PrimaryName)
         {
-            text.White(c.Subject);
+            text.White(subject);
         }
         else
         {
-            text.Dark(c.Subject);
+            text.Dark(subject);
         }
 
         return text;

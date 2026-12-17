@@ -145,6 +145,9 @@ once. Gmd keeps that readable rather than letting it flood the log:
   own or deleted branches or find one by typing part of its name, and see markers where hidden
   branches merge in or branch out, and a count of the hidden branches with something new since
   you last looked, new branches included.
+- **Merges that say what they are of**: a merge whose message says more than `Merge branch 'x'`
+  shows the first line of that in the log, since the graph shows the branch already; `l` shows
+  the subjects again.
 - **Side-by-side diff** of a commit, the uncommitted changes, a stash, or two branches, with the
   code in the colors of its language. The context shown around the changes can be widened for one
   file at a time, up to the whole file, and the changes of whitespace alone can be hidden.
