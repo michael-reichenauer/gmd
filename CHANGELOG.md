@@ -8,6 +8,10 @@ what is merged but in no preview yet. The next release heads it with its version
 
 ## [Unreleased]
 
+### New
+- A merge whose message says more than its subject now shows the first line of that message in its row of the log, after a dark `╮`, in place of the subject: `Merge branch 'x' into dev` only names the branch, which the graph shows already. A merge with a subject alone shows its subject as before
+- `l` in the log shows the merges' subjects instead, and again their descriptions, as do **Show Merge Subjects** and **Show Merge Descriptions** in the repo menu and **Show a merge's description in the log, not its subject** in **Config ...**; the choice is kept, and the descriptions are shown by default
+
 ### Improved
 - **Colors** in **Config ...** is now a row of its four options, auto, dark, light and 16, with the picked one marked as the check boxes are: `Space` picks the next one, and a click or a tap picks the one clicked
 - The arrow keys now move past **Colors** to the settings above and below it; it was a list that opened as they reached it and kept them, so that only `Tab` got out of it
