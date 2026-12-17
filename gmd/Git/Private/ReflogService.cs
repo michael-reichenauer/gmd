@@ -28,7 +28,9 @@ class ReflogService : IReflogService
 
     // Only the reflogs used: '--all' for the HEAD of every worktree, less every ref under 'refs/',
     // and the local branches back. The remote branches' would be most of it, every fetch adds to
-    // them, and each entry is a commit git reads, on every read of the repo.
+    // them, and each entry is a commit git reads, on every read of the repo. Less this worktree's
+    // HEAD under its other name as well: an older git, 2.43 for one, lists it twice, as 'HEAD' and
+    // as it is named from the other worktrees, and each entry would be read as two.
     public async Task<Result<IReadOnlyList<ReflogEntry>>> GetReflogAsync(string wd)
     {
         var result = await cmd.RunAsync(
@@ -40,8 +42,16 @@ class ReflogService : IReflogService
         if (result is not string output)
             return result.Error;
 
-        return Parse(output).ToList();
+        var ownHead = OwnHeadName(wd);
+        return Parse(output).Where(e => e.Ref != ownHead).ToList();
     }
+
+    // What the other worktrees call the HEAD of the worktree in the folder: 'main-worktree/HEAD' for
+    // the main one and 'worktrees/<name>/HEAD' for a linked one, named as its git dir is
+    internal static string OwnHeadName(string wd) =>
+        GitDir.Resolve(wd) is GitDirInfo { IsLinkedWorktree: true } info
+            ? $"worktrees/{Path.GetFileName(info.GitDirPath)}/HEAD"
+            : "main-worktree/HEAD";
 
     // The reflogs of the given refs only, e.g. 'refs/remotes/origin/dev', for the few remote branches
     // whose reflog is asked about. A ref with no reflog is left out rather than failing the rest.

@@ -85,6 +85,16 @@ public class GitIntegrationTest
             refs,
             string.Join(", ", refs)
         );
+
+        // And from the linked worktree, where HEAD is its own and the main worktree's has a name
+        var linked = repo.WorktreePath("dev");
+        refs = Value(await repo.Git.GetReflogAsync(linked)).Select(e => e.Ref).Distinct().ToList();
+
+        CollectionAssert.AreEquivalent(
+            new[] { "HEAD", "refs/heads/main", "refs/heads/dev", "main-worktree/HEAD" },
+            refs,
+            string.Join(", ", refs)
+        );
     }
 
     // What Undo names each change by is the branch reflog's message, so each way of moving a branch
