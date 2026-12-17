@@ -188,7 +188,7 @@ once. Gmd keeps that readable rather than letting it flood the log:
 
 - **Keyboard and mouse**: every command is in a menu, the common ones also have a single-key
   shortcut, and the mouse works for highlighting, menus and switching branches. On a keyboard with
-  no arrow keys, such as an iPad's on-screen one, `j` `k` `,` `.` are the arrows and `v` is `Shift-→`.
+  no arrow keys, such as an iPad's on-screen one, `j` `k` `,` `.` are the arrows, and in the log `v` is `Shift-→`.
 - **Works over SSH and in containers**: when no clipboard tool is available, gmd copies through
   the terminal instead (OSC 52), if the terminal supports it, and a link it has no browser to open
   in is copied the same way.
