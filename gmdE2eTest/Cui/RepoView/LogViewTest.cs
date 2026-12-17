@@ -55,7 +55,7 @@ public class LogViewTest
 
         Assert.AreEqual(
             """
-            ┣╮ ● ⇠ The log says more                                              (● main) c24d2d69 Test User      2024-10-15 12:03
+            ┣╮ ● ╮ The log says more                                              (● main) c24d2d69 Test User      2024-10-15 12:03
             ┣    Add b                                                                     5964c8f5 Test User      2024-10-15 12:02
             """,
             ScreenText.Rows(gmd.WaitFor("Initial"), repo.Path, 2, 2)
@@ -67,7 +67,7 @@ public class LogViewTest
         StringAssert.Contains(File.ReadAllText(Path.Join(home.Path, ".gmdconfig")), "\"ShowMergeDescriptions\": false");
 
         gmd.Send("l");
-        screen = gmd.WaitFor("● ⇠ The log says more");
+        screen = gmd.WaitFor("● ╮ The log says more");
         Assert.AreEqual("Merges show their description, l shows their subject", ScreenText.LastLine(screen).Trim());
     }
 

@@ -94,7 +94,7 @@ public class RepoWriterTest
     {
         Assert.AreEqual(
             """
-            ┣┬┺ ● ⇠ The log shows what a merge is of                            (^)(● main) c3000000 Test Author    2024-10-15 12:00
+            ┣┬┺ ● ╮ The log shows what a merge is of                            (^)(● main) c3000000 Test Author    2024-10-15 12:00
             ┣     Second                                                                    c2000000 Test Author    2024-10-15 11:58
             ┗╯    Initial                                                                   c1000000 Test Author    2024-10-15 11:57
             """,
