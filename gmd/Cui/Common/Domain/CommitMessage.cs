@@ -26,7 +26,8 @@ static class CommitMessage
     // What a merge commit is of, the first paragraph or list item of its message below the subject,
     // on one line, whose 'Merge branch 'x' into dev' only names the branch, which the graph shows
     // already. A list's mark is left out. Empty for a commit that is no merge, and for a merge with
-    // a subject alone.
+    // a subject alone, and for a merge whose subject is written by hand, which says what the merge is
+    // of itself: only a subject of the kind git and the hosting services write is replaced.
     //
     // What is passed over on the way to it: a subject that goes on in a second line, i.e. a line right
     // below the first that is no list item; a heading, as the release notes that a release's merge
@@ -36,7 +37,7 @@ static class CommitMessage
     // lists with no '#', are no description.
     public static string MergeDescription(Commit c)
     {
-        if (c.ParentIds.Count < 2 || c.IsUncommitted)
+        if (c.ParentIds.Count < 2 || c.IsUncommitted || !BranchNamingSubject.IsMatch(c.Subject))
             return "";
 
         var messageLines = c.Message.Split('\n').Select(l => l.Trim()).ToList();
@@ -67,6 +68,16 @@ static class CommitMessage
         return Whitespace.Replace(text, " ");
     }
 
+    // A merge's subject as git writes it, "Merge branch 'x' into dev", "Merge remote-tracking branch
+    // 'origin/x'", "Merge tag 'v1'", "Merge commit '<sha>'", and as GitHub, GitLab and Bitbucket do,
+    // "Merge pull request #1 from x/y", "Merge branch 'x' into 'main'", "Merged in x (pull request
+    // #1)", and one written the same way by hand, "Merge x into y": it names what was merged, no more
+    static readonly Regex BranchNamingSubject = new(
+        @"^Merge (branch|branches|remote-tracking branch|remote-tracking branches|pull request|tag|commit) "
+            + @"|^Merge \S+ into \S+"
+            + @"|^Merged in \S+ \(pull request #\d+\)",
+        RegexOptions.Compiled
+    );
     static readonly Regex ListMark = new(@"^[-*] +", RegexOptions.Compiled);
     static readonly Regex LogHeader = new(@"^\* .+:$", RegexOptions.Compiled);
     static readonly Regex Whitespace = new(@"\s+", RegexOptions.Compiled);
