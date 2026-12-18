@@ -38,9 +38,9 @@ class RepoWriter : IRepoWriter
     readonly DiffMark diffMark;
     readonly Config config;
 
-    // Before a merge's description, shown in place of its subject, so that it is not taken for one:
-    // the graph's own sign of a branch merged in
-    internal const string MergeMarker = "╮ ";
+    // Before a merge's description, shown in place of its subject, so that it is not taken for one,
+    // and saying that the subject is left out
+    internal const string MergeMarker = "… ";
 
     // The widths of a row's columns for one view width, worked out once per page: the graph is cut
     // to leave room for the text, and as the view gets narrower the author and time are narrowed,
