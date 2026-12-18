@@ -9,7 +9,7 @@ what is merged but in no preview yet. The next release heads it with its version
 ## [Unreleased]
 
 ### New
-- A merge whose message says more than its subject now shows the first line of that message in its row of the log, after a dark `…`, in place of the subject: `Merge branch 'x' into dev` only names the branch, which the graph shows already. A merge with a subject alone shows its subject as before
+- A merge whose subject only names the branch merged, as `Merge branch 'x' into dev` and `Merge pull request #1 from x/y` do and the graph shows already, now shows the first line of its message below the subject in its row of the log, after a dark `…`, in place of the subject. A merge with a subject written by hand, or with a subject alone, shows its subject as before
 - `l` in the log shows the merges' subjects instead, and again their descriptions, as do **Show Merge Subjects** and **Show Merge Descriptions** in the repo menu and **Show a merge's description in the log, not its subject** in **Config ...**; the choice is kept, and the descriptions are shown by default
 
 ### Improved
