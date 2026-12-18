@@ -27,7 +27,10 @@ public class CommitMessageTest
             "The first, which goes on",
             Description("Merge branch 'dev'\n\n- The first,\n  which goes on\n- The second")
         );
-        Assert.AreEqual("A paragraph of two lines", Description("Merge\n\nA paragraph\nof two lines\n\nAnother"));
+        Assert.AreEqual(
+            "A paragraph of two lines",
+            Description("Merge branch 'dev'\n\nA paragraph\nof two lines\n\nAnother")
+        );
     }
 
     [TestMethod]
@@ -87,6 +90,37 @@ public class CommitMessageTest
         Assert.AreEqual("The first", Description("Merge branch 'dev' for v1.2\n\n### New\n\n- The first\n- More"));
     }
 
+    // Only a subject that names the branch merged and no more is replaced: one written by hand says
+    // what the merge is of itself
+    [TestMethod]
+    public void TestAMergeWithASubjectOfItsOwnHasNoDescription()
+    {
+        Assert.AreEqual("", Description("Bring the new parser into main\n\nIt replaces the old one"));
+        Assert.AreEqual("", Description("Release 2.0\n\n- The first"));
+        Assert.AreEqual("", Description("Merged PR 12: The new parser\n\nIt replaces the old one"));
+    }
+
+    [TestMethod]
+    public void TestTheSubjectsGitAndTheHostingServicesWriteAreReplaced()
+    {
+        string[] subjects =
+        [
+            "Merge branch 'dev'",
+            "Merge branch 'dev' into main",
+            "Merge branch 'dev' into main (#12)",
+            "Merge branch 'dev' for v1.2",
+            "Merge branches 'a' and 'b'",
+            "Merge remote-tracking branch 'origin/dev' into main",
+            "Merge pull request #12 from anna/dev",
+            "Merge tag 'v1.0' into dev",
+            "Merge commit '1a2b3c4' into dev",
+            "Merge dev into main",
+            "Merged in feature/x (pull request #12)",
+        ];
+        foreach (var subject in subjects)
+            Assert.AreEqual("Text", Description(subject + "\n\nText"), subject);
+    }
+
     [TestMethod]
     public void TestACommitThatIsNoMergeHasNoDescription()
     {
@@ -104,6 +138,7 @@ public class CommitMessageTest
             .Result.ViewCommits[0];
         return commit with
         {
+            Subject = message.Split('\n')[0],
             Message = message,
             ParentIds = isMerge ? [RepoBuilder.Sha("a1"), RepoBuilder.Sha("a2")] : [],
         };

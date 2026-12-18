@@ -56,10 +56,11 @@ left, or had that one merged into it. After the graph, each row has:
 
 - the subject, after `●` for the commit checked out, `©` for uncommitted
   changes, or `▲` and `▼` for a commit not yet pushed or pulled
-- for a merge with a message below its subject, a dark `…` and the first
-  line of that message in place of the subject, which only names the
-  branch merged, as the graph shows already. `l` shows the subjects
-  instead, and again the descriptions, as does **Show a merge's
+- for a merge whose subject only names the branch merged, as `Merge
+  branch 'dev' into main` does and the graph shows already, a dark `…` and
+  the first line of its message below the subject in place of it, when it
+  has one. A merge with a subject written by hand keeps it. `l` shows the
+  subjects instead, and again the descriptions, as does **Show a merge's
   description in the log, not its subject** in **Config ...** in the repo
   menu.
 - the branch tips, e.g. `(● main)` for the branch you are on, `(dev)`, or
