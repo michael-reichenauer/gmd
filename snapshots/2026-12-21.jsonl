@@ -3,7 +3,7 @@
 {"tag":"v1.24.1509.774","published":"2026-12-17T13:03:16Z","preview":true,"assets":{"gmd.exe":1,"gmdSetup.exe":0,"gmd_linux":0,"gmd_linux_arm64":1,"gmd_linux_x64":1,"gmd_osx_arm64":1,"gmd_windows":0,"SHA256SUMS":1}}
 {"tag":"v1.24.1509.536","published":"2026-12-17T09:05:53Z","preview":true,"assets":{"gmd.exe":0,"gmdSetup.exe":0,"gmd_linux":0,"gmd_linux_arm64":2,"gmd_linux_x64":1,"gmd_osx_arm64":1,"gmd_windows":1,"SHA256SUMS":2}}
 {"tag":"v1.24.1501.413","published":"2026-12-09T07:07:21Z","preview":true,"assets":{"gmd.exe":1,"gmdSetup.exe":0,"gmd_linux":0,"gmd_linux_arm64":2,"gmd_linux_x64":1,"gmd_osx_arm64":1,"gmd_windows":0,"SHA256SUMS":2}}
-{"tag":"v1.23.1499.538","published":"2026-12-07T09:12:15Z","preview":false,"assets":{"gmd.exe":0,"gmdSetup.exe":0,"gmd_linux":3,"gmd_linux_arm64":3,"gmd_linux_x64":131,"gmd_osx_arm64":1,"gmd_windows":2,"SHA256SUMS":135}}
+{"tag":"v1.23.1499.538","published":"2026-12-07T09:12:15Z","preview":false,"assets":{"gmd.exe":0,"gmdSetup.exe":0,"gmd_linux":3,"gmd_linux_arm64":3,"gmd_linux_x64":132,"gmd_osx_arm64":1,"gmd_windows":2,"SHA256SUMS":136}}
 {"tag":"v1.22.1496.556","published":"2026-12-04T09:29:18Z","preview":false,"assets":{"gmd.exe":0,"gmdSetup.exe":0,"gmd_linux":1,"gmd_linux_arm64":4,"gmd_linux_x64":33,"gmd_osx_arm64":1,"gmd_windows":1,"SHA256SUMS":37}}
 {"tag":"v1.21.1481.487","published":"2026-11-19T08:21:05Z","preview":false,"assets":{"gmd.exe":0,"gmdSetup.exe":0,"gmd_linux":0,"gmd_linux_arm64":4,"gmd_linux_x64":180,"gmd_osx_arm64":1,"gmd_windows":2,"SHA256SUMS":183}}
 {"tag":"v1.20.1474.720","published":"2026-11-12T12:15:30Z","preview":false,"assets":{"gmd.exe":0,"gmdSetup.exe":0,"gmd_linux":2,"gmd_linux_arm64":5,"gmd_linux_x64":245,"gmd_osx_arm64":1,"gmd_windows":2,"SHA256SUMS":248}}
