@@ -23,9 +23,9 @@ from.
 | Shipped as | One self-contained executable per platform (.NET single file with the runtime inside, some 100 MB), from GitHub releases, a Homebrew tap, `install.sh` / `install.ps1` and a dev container feature |
 | Platforms | Linux x64 and arm64, macOS on Apple Silicon, Windows x64; `git` on the `PATH` |
 | Stack | C# 15 on .NET 11 (`global.json`), Terminal.Gui 2.6, Autofac, DiffPlex, WeCantSpell.Hunspell, TextMateSharp with Oniguruma; the `git` CLI |
-| Size | About 54k lines of C# in about 320 files, of which the UI (`gmd/Cui/`) is about 34k |
-| Tests | About 2,100 unit and integration tests (`gmdTest/`, about 1,900 of them fast) and about 300 end-to-end tests in tmux (`gmdE2eTest/`) |
-| Releases | By hand with the Release workflow, previews from `dev` and releases from `main`; 126 versions in `CHANGELOG.md` |
+| Size | About 55k lines of C# in about 325 files, of which the UI (`gmd/Cui/`) is about 34k |
+| Tests | About 2,100 unit and integration tests (`gmdTest/`, about 1,900 of them fast) and about 310 end-to-end tests in tmux (`gmdE2eTest/`) |
+| Releases | By hand with the Release workflow, previews from `dev` and releases from `main`; 127 versions in `CHANGELOG.md` |
 
 ## 1. Context view: who uses gmd, and what it talks to
 
@@ -317,12 +317,12 @@ sources (CSharpier), which is why CI checks the format before it builds.
 | Run the `git` CLI for everything, with no git library | Git behaves exactly as the user's own: their config, hooks, credential helpers and signing (inferred) | A process per command, text to parse, and guards on every process (`Cmd`: no editor, no prompt, no optional locks, English); formats pinned per command |
 | Infer each commit's branch rather than ask for a workflow | The product's point: a readable log of the history as it is, with no rebasing or squashing (README) | The most subtle code in the repository, heuristics that can be wrong (ambiguous commits, set by hand), and characterization tests plus inference dumps to change it safely |
 | Re-read and re-infer the whole repo on every change, into an immutable `Repo` | A command acts on the snapshot shown when it runs (CLAUDE.md); one way to read is simpler than updating a model in place (inferred) | 1.2 to 2.6 s per 100,000 commits, so the log stops at 50,000; memory for a megabytes-long log; careful handling of reads overtaken by changes |
-| Strict layers behind interfaces, `gmd.Git` a general library | A change in git's model does not ripple into the UI (CLAUDE.md) | Twin records (`Git.Commit`, `Server.Commit`) and `GitConverter`; a pattern on the wrong twin compiles and never matches; only the git layer and the UI's way down are checked by tests |
+| Strict layers behind interfaces, `gmd.Git` a general library | A change in git's model does not ripple into the UI (CLAUDE.md) | Twin records (`Git.Commit`, `Server.Commit`) and `GitConverter`; a pattern on the wrong twin compiles and never matches; the boundaries need tests that read the compiled code (`NamespaceLayerTest`, `GitNamespaceTest`, `CuiLayerTest`) |
 | `Result` unions instead of exceptions | Failures are values a reader sees at a glance; exceptions are left for bugs (CLAUDE.md, `.claude/rules/workflow.md`) | Needs C# 15 and .NET 11; every call site matches its result; misuse throws `ResultException` at run time |
 | Dependency injection by convention (Autofac scanning the assembly) | No registration code to write for a new class (CLAUDE.md) | A second implementer silently wins; a shared stateful class must be marked `[SingleInstance]`; tests wire the inference by hand (`RepoBuilder.NewAugmenter`) |
 | One self-contained executable with its own updater | No .NET to install (README); one file to download, check and swap | Some 100 MB per release; native Oniguruma embedded and written out at run time; an updater bug reaches users a release late |
 | Ask git's questions through gmd as the askpass | A prompt on the terminal broke the UI and took the user's keys (`Cmd.NeverAskOnTheTerminal`) | A second gmd process and a named pipe per question; background commands can never log in; old OpenSSH still asks on the terminal |
-| Test the real binary in tmux | Drawing, layout, key dispatch and dialogs are reached by nothing else (CLAUDE.md) | About 300 slow, timing-sensitive tests; an idle handshake (`GMD_E2E`) built into gmd for them |
+| Test the real binary in tmux | Drawing, layout, key dispatch and dialogs are reached by nothing else (CLAUDE.md) | About 310 slow, timing-sensitive tests; an idle handshake (`GMD_E2E`) built into gmd for them |
 | Publish only by hand, with notes written for users | A merge never ships anything, and notes are written for users rather than generated from merge messages (`docs/RELEASING.md`) | Someone writes the notes for each release; a failed run is finished by hand |
 
 ## Where to start reading the code
