@@ -1,4 +1,5 @@
 using gmd.Cui.Common;
+using gmd.Cui.Common.Domain;
 
 namespace gmd.Cui.Branches;
 

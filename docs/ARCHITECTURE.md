@@ -23,9 +23,9 @@ from.
 | Shipped as | One self-contained executable per platform (.NET single file with the runtime inside, some 100 MB), from GitHub releases, a Homebrew tap, `install.sh` / `install.ps1` and a dev container feature |
 | Platforms | Linux x64 and arm64, macOS on Apple Silicon, Windows x64; `git` on the `PATH` |
 | Stack | C# 15 on .NET 11 (`global.json`), Terminal.Gui 2.6, Autofac, DiffPlex, WeCantSpell.Hunspell, TextMateSharp with Oniguruma; the `git` CLI |
-| Size | About 54k lines of C# in about 320 files, of which the UI (`gmd/Cui/`) is about 34k |
-| Tests | About 2,100 unit and integration tests (`gmdTest/`, about 1,900 of them fast) and about 300 end-to-end tests in tmux (`gmdE2eTest/`) |
-| Releases | By hand with the Release workflow, previews from `dev` and releases from `main`; 126 versions in `CHANGELOG.md` |
+| Size | About 55k lines of C# in about 325 files, of which the UI (`gmd/Cui/`) is about 34k |
+| Tests | About 2,100 unit and integration tests (`gmdTest/`, about 1,900 of them fast) and about 310 end-to-end tests in tmux (`gmdE2eTest/`) |
+| Releases | By hand with the Release workflow, previews from `dev` and releases from `main`; 127 versions in `CHANGELOG.md` |
 
 ## 1. Context view: who uses gmd, and what it talks to
 
@@ -87,7 +87,8 @@ calls `IGit` itself for the writes that need no inference, which is most of them
 **Program.cs** is the composition root: Autofac registers every type of the assembly by convention
 (`DependencyInjection.RegisterAllAssemblyTypes`), so a new class needs no registration, and a class
 asks for what it needs in its constructor. It is also, with `gmd/Cui/`, the only place that names
-Terminal.Gui.
+Terminal.Gui. Beside it is `ProgramCommands`, the command line, which runs the updater or the web log
+export without the UI, and so is above the layers too.
 
 **The one upward call** is the file monitor's: `FileMonitor` in the server raises its events on the
 UI thread through `IMainThread` (`gmd/Utils/IMainThread.cs`), an interface the UI implements
@@ -99,16 +100,20 @@ of gmd but itself and `gmd.Utils`. `GitNamespaceTest` reads the compiled code an
 copies; `GitConverter` turns each git record into the server's, so a change in the git layer does not
 ripple up into the UI.
 
-**Beside the layers**: `gmd/Common/` is the config, the command line (`ProgramCommands`) and the spell
-checker; `gmd/Installation/` the self-updater; `gmd/Utils/` the `Result` type, `Log`, `Cmd`, the
-askpass and the clipboard and browser services, used by every layer.
+**Beside the layers**: `gmd/Common/` is the config and the spell checker; `gmd/Installation/` the
+self-updater; `gmd/Utils/` the `Result` type, `Log`, `Cmd`, the askpass and the clipboard and browser
+services, used by every layer. They are layers as well, in that each uses only what is below it:
+the UI uses all three, the server `Common`, `Installation` uses `Common`, `Common` uses the git
+layer's `GitDir` to find the repo config, and `Utils` uses none of gmd.
 
-Points to discuss: two boundaries are enforced by a test: the git layer's (`GitNamespaceTest`) and
-the UI's way down, which reaches git only through `IServer` (`CuiLayerTest`; it may still use the git
-layer's value types, such as `WebLinks`, `RefName` and `DiffOptions`, which the dashed arrow shows).
-The others hold by convention, and there are a few exceptions in the code today: `Updater` calls
-`UI.Post` and `UI.InfoMessage` to say a new version was installed, and `ProgramCommands` in
-`gmd/Common/` runs the web log export of `gmd/Cui/WebLog/`. The UI is
+Points to discuss: the boundaries are enforced by tests that read the compiled code: that no
+namespace uses one above it, so there is no cycle between them (`NamespaceLayerTest`), the git
+layer's (`GitNamespaceTest`), and the UI's way down, which reaches git only through `IServer`
+(`CuiLayerTest`; it may still use the git layer's value types, such as `WebLinks`, `RefName` and
+`DiffOptions`, which the dashed arrow shows), and the four namespaces of the log view, the view,
+its menus, its commands and their model, each using only those below it (`RepoViewLayerTest`), and
+the six of what the features share, `gmd.Cui.Common`, where only the top two know the repo
+(`CommonLayerTest`). The UI is
 nearly two thirds of the code, and its largest files are over 1,000 lines (`DiffView.cs`,
 `ConflictView.cs`, `CommitCommands.cs`). Because registration is by convention, a second class
 implementing an interface silently takes over its resolution, and a stateful class shared by several
@@ -123,7 +128,7 @@ branches again, and replaces the snapshot it draws. The diagram follows one roun
 developer's key (step 1) to the log they see redrawn (step 12). There are two ways in.
 
 **A key** goes to `RepoViewInput`, which finds the command in one of the `*Commands` classes
-(`CommitCommands`, `BranchCommands`, ...). `CommandRunner.Do` runs it asynchronously on the UI thread, git working
+(`CommitCommands`, `BranchCommands`, ...). `CommandContext.Do` runs it asynchronously on the UI thread, git working
 in the background, with the progress shown, and says a failure in an error box, a `Notice` on the status line, or the conflicts
 and the way on when git stopped on them. The command calls the server, and every write the user
 asks for runs in `Server.Paused`, which pauses the `FileMonitor` meanwhile, so that gmd's own changes
@@ -312,22 +317,22 @@ sources (CSharpier), which is why CI checks the format before it builds.
 | Run the `git` CLI for everything, with no git library | Git behaves exactly as the user's own: their config, hooks, credential helpers and signing (inferred) | A process per command, text to parse, and guards on every process (`Cmd`: no editor, no prompt, no optional locks, English); formats pinned per command |
 | Infer each commit's branch rather than ask for a workflow | The product's point: a readable log of the history as it is, with no rebasing or squashing (README) | The most subtle code in the repository, heuristics that can be wrong (ambiguous commits, set by hand), and characterization tests plus inference dumps to change it safely |
 | Re-read and re-infer the whole repo on every change, into an immutable `Repo` | A command acts on the snapshot shown when it runs (CLAUDE.md); one way to read is simpler than updating a model in place (inferred) | 1.2 to 2.6 s per 100,000 commits, so the log stops at 50,000; memory for a megabytes-long log; careful handling of reads overtaken by changes |
-| Strict layers behind interfaces, `gmd.Git` a general library | A change in git's model does not ripple into the UI (CLAUDE.md) | Twin records (`Git.Commit`, `Server.Commit`) and `GitConverter`; a pattern on the wrong twin compiles and never matches; only the git layer and the UI's way down are checked by tests |
+| Strict layers behind interfaces, `gmd.Git` a general library | A change in git's model does not ripple into the UI (CLAUDE.md) | Twin records (`Git.Commit`, `Server.Commit`) and `GitConverter`; a pattern on the wrong twin compiles and never matches; the boundaries need tests that read the compiled code (`NamespaceLayerTest`, `GitNamespaceTest`, `CuiLayerTest`) |
 | `Result` unions instead of exceptions | Failures are values a reader sees at a glance; exceptions are left for bugs (CLAUDE.md, `.claude/rules/workflow.md`) | Needs C# 15 and .NET 11; every call site matches its result; misuse throws `ResultException` at run time |
 | Dependency injection by convention (Autofac scanning the assembly) | No registration code to write for a new class (CLAUDE.md) | A second implementer silently wins; a shared stateful class must be marked `[SingleInstance]`; tests wire the inference by hand (`RepoBuilder.NewAugmenter`) |
 | One self-contained executable with its own updater | No .NET to install (README); one file to download, check and swap | Some 100 MB per release; native Oniguruma embedded and written out at run time; an updater bug reaches users a release late |
 | Ask git's questions through gmd as the askpass | A prompt on the terminal broke the UI and took the user's keys (`Cmd.NeverAskOnTheTerminal`) | A second gmd process and a named pipe per question; background commands can never log in; old OpenSSH still asks on the terminal |
-| Test the real binary in tmux | Drawing, layout, key dispatch and dialogs are reached by nothing else (CLAUDE.md) | About 300 slow, timing-sensitive tests; an idle handshake (`GMD_E2E`) built into gmd for them |
+| Test the real binary in tmux | Drawing, layout, key dispatch and dialogs are reached by nothing else (CLAUDE.md) | About 310 slow, timing-sensitive tests; an idle handshake (`GMD_E2E`) built into gmd for them |
 | Publish only by hand, with notes written for users | A merge never ships anything, and notes are written for users rather than generated from merge messages (`docs/RELEASING.md`) | Someone writes the notes for each release; a failed run is finished by hand |
 
 ## Where to start reading the code
 
 | To understand | Start at |
 | --- | --- |
-| How gmd starts, and its command-line modes | `gmd/Program.cs`, `gmd/Common/ProgramCommands.cs` |
+| How gmd starts, and its command-line modes | `gmd/Program.cs`, `gmd/ProgramCommands.cs` |
 | How the log is read, refreshed and drawn | `gmd/Cui/RepoView/RepoView.cs` (`ShowRefreshedRepoAsync`, `ShowRepo`), then `gmd/Server/Private/Server.cs` |
 | What the UI is given | `gmd/Server/Repo.cs`, `gmd/Server/IServer.cs` |
-| What a key does | `gmd/Cui/RepoView/RepoViewInput.cs`, `LogKeys.cs`, the `*Commands.cs` beside them |
+| What a key does | `gmd/Cui/RepoView/RepoViewInput.cs`, `LogKeys.cs`, the `*Commands.cs` in `Commands/` below them |
 | How the branches are inferred | `gmd/Server/Private/Augmented/Private/BranchStructureService.cs`, then `CommitBranchService.cs` and `CommitBranchRules.cs` |
 | How git is run and parsed | `gmd/Git/IGit.cs`, `gmd/Git/Private/LogService.cs`, `gmd/Utils/Cmd.cs` |
 | How the graph is drawn | `gmd/Cui/Graphs/GraphCreator.cs`, `GraphWriter.cs` |
@@ -350,8 +355,6 @@ machine, and `docs/BRANCH-GRAPH.md` the web branch graph.
 - **The UI is two thirds of the code.** The log view's folder alone is about 10k lines, and the
   largest views are over 1,000 lines each; the logic kept apart from the views is what keeps them
   testable.
-- **Layer boundaries other than the git layer's and the UI's way down are kept by convention.** The
-  few upward references (`Common` and `Installation` to the UI) could grow unnoticed.
 - **The updater cannot be fixed after the fact.** A gmd with a broken updater can only be
   reinstalled by hand, so every change to `gmd/Installation/` is tried through previews on all three
   systems first (`.claude/rules/installation.md`).

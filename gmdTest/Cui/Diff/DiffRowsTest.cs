@@ -62,7 +62,7 @@ public class DiffRowsTest
         var rows = new DiffRowService().ToDiffRows([
             new CommitDiff(Id("c1"), "Test", new DateTime(2025, 1, 1), "Add two", [added]),
         ]);
-        Assert.IsTrue(rows.Rows.Any(r => r.Left == DiffRowService.NoLine), "The added line has nothing beside it");
+        Assert.IsTrue(rows.Rows.Any(r => r.Left == DiffRows.NoLine), "The added line has nothing beside it");
 
         Assert.IsTrue(rows.MaxLength < 80, $"{rows.MaxLength}");
     }

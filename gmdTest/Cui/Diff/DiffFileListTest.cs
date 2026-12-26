@@ -26,7 +26,8 @@ public class DiffFileListTest
         return (DiffFileList.Of(diffs, rows), rows);
     }
 
-    static string Text(IReadOnlyList<gmd.Cui.Common.Text> rows) => string.Join("\n", rows.Select(r => r.ToString()));
+    static string Text(IReadOnlyList<gmd.Cui.Common.Drawing.Text> rows) =>
+        string.Join("\n", rows.Select(r => r.ToString()));
 
     [TestMethod]
     public void TestTheFilesAreListedWithTheRowsTheyStartAt()

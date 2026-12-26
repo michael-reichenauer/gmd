@@ -52,6 +52,29 @@ public class ReflogServiceTest
         );
     }
 
+    // An older git, 2.43 for one, lists the HEAD of the worktree it runs in twice, as 'HEAD' and as
+    // the other worktrees name it, 'main-worktree/HEAD' in the main one. It is read once.
+    [TestMethod]
+    public async Task TestTheWorktreesOwnHeadListedTwiceIsReadOnce()
+    {
+        var output = string.Join(
+            "\n",
+            [
+                $"{A}\0HEAD@{{0}}\0commit (initial): Initial",
+                $"{A}\0main-worktree/HEAD@{{0}}\0commit (initial): Initial",
+                $"{A}\0worktrees/topic/HEAD@{{0}}\0",
+                $"{A}\0refs/heads/main@{{0}}\0commit (initial): Initial",
+            ]
+        );
+
+        var entries = AssertOk(await new ReflogService(new FakeCmd(output)).GetReflogAsync("/wd"));
+
+        CollectionAssert.AreEqual(
+            new[] { "HEAD", "worktrees/topic/HEAD", "refs/heads/main" },
+            entries.Select(e => e.Ref).ToArray()
+        );
+    }
+
     // A ref name can hold '@' ('feature@2') and a message can hold anything but a newline, so the
     // selector is split at its last '@{' and the fields at the NULs
     [TestMethod]

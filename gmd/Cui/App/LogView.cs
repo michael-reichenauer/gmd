@@ -1,5 +1,7 @@
 using gmd.Common;
 using gmd.Cui.Common;
+using gmd.Cui.Common.Content;
+using gmd.Cui.Common.Drawing;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
 using Runnable = Terminal.Gui.Views.Runnable;

@@ -1,5 +1,15 @@
+using gmd.Cui.Common.Drawing;
 using Terminal.Gui.ViewBase;
 
+// What the features of the UI share, the bottom of gmd.Cui, which uses none of the namespaces
+// beside it. Here is gmd's hold on Terminal.Gui, the toolkit: the application and its main loop (UI,
+// MainLoopQueue), the menus, the dialogs with their inputs (UIDialog, ListDlg, MessageDlg), the
+// status line and the key-hint line, and the spell checking of the text inputs. They use one
+// another in a circle, UI showing a message box, which runs through UI, and a dialog's inputs
+// opening a menu, a dialog too, so they are one namespace.
+//
+// The rest is in the namespaces below this one, which use one another one way only: Domain and
+// Browse, which alone know the repo, use the toolkit, and it uses Content, Code and Drawing.
 namespace gmd.Cui.Common;
 
 // A rectangle drawn in one color, used to frame another view, e.g. a multi line text input. It is

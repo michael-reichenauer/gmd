@@ -93,7 +93,7 @@ A run takes about a minute, mostly building gmd, so the page is a minute or two 
 
 ### Inside gmd
 
-The command is in `gmd/Common/ProgramCommands.cs`, and the page is made in `gmd/Cui/WebLog/`:
+The command is in `gmd/ProgramCommands.cs`, and the page is made in `gmd/Cui/WebLog/`:
 
 - `WebLogExport` reads the repo through the server, as the log view does, shows all active branches,
   hides the branches `--hide` names, leaves out each local branch that is at its remote branch's

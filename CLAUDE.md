@@ -147,8 +147,9 @@ gmd/Git/           One service per git area (log, branch, status, diff, blame, c
 gmd/Utils/Cmd.cs   Process launcher for the `git` executable
 ```
 
-Beside the layers: `gmd/Common/` holds the config (`Config`, `ConfigService`, `RepoConfig`), the
-command line (`ProgramCommands`) and `Spelling/`; `gmd/Installation/` is the self-updater:
+Beside the layers: `gmd/Common/` holds the config (`Config`, `ConfigService`, `RepoConfig`) and
+`Spelling/`; the command line is `gmd/ProgramCommands.cs`, beside `Program.cs` and above the layers
+as it is, since it runs the updater and the web log export; `gmd/Installation/` is the self-updater:
 `Updater` decides when, `GitHubReleases` reads the releases, `ReleaseChoice` picks the release and
 the binary for this platform, and `BinaryInstaller` downloads it, checks it and swaps it in.
 `PackageManager` tells a gmd that a package manager installed by where its binary is (Homebrew's
@@ -231,6 +232,21 @@ Key types and flow:
   `gmd.Cui` is in scope in every folder below it without a using, so nothing else goes there. A
   folder that would be named as a type is named in the plural, `Graphs/`: a namespace
   `gmd.Cui.Graph` would hide the `Graph` type from every namespace below `gmd.Cui`.
+- `Cui/Common/` — what the features share, in six namespaces, a folder each but the toolkit, which
+  use one another one way only. On top, the two that know the repo, the server's model and the git
+  layer's value types: `Domain/` (`Confirm`, `BranchColorService`, `ChangedFileText`,
+  `OperationText`, `LeftOutLines`, `RefNameValidation`, `ForcePush`) and `Browse/` (the file and
+  folder browse dialogs with their trees, finders and rows), which may use `Domain/`. Then the
+  toolkit, `Common/` itself: `UI` and the main loop, `UIDialog` with its inputs, `MessageDlg`,
+  `ListDlg`, the menus, the status line, the key hints and the spelling input, which are one cycle
+  (`UI` shows a `MessageDlg`, a `DialogView` as a `UIDialog` is, which run through `UI`, and the
+  inputs of a `UIDialog` open a `Menu`, a `UIDialog` too), so they stay one namespace. Below it `Content/` (`ContentView` and its index math) and `Code/` (the code
+  grammars), beside each other, and at the bottom `Drawing/` (`Text`, `Color`, `ColorSchemes`,
+  `TextWidth`, `RowSearch`, `LineWords`, `CodeSpan`). `CommonLayerTest` checks the direction in the
+  compiled code, and that only `Domain/` and `Browse/` name a type of the server or of git, so the
+  toolkit stays one for any app. A file using `Text` or `Color` has `using gmd.Cui.Common.Drawing;`;
+  where it has `using Terminal.Gui.Drawing;` too and names `Color`, that is both, and an alias says which
+  (`using Color = gmd.Cui.Common.Drawing.Color;`).
 - `Cui/Start/` — the start page, shown in place of the log until a repo is opened: when gmd is
   started outside one, or with `-m`. `StartRepos` is what it lists, the recent repos and those in the
   start folder, read off the disk with no git process (`GitDir.IsRoot`); `StartRows` lays it out and
@@ -238,7 +254,18 @@ Key types and flow:
   modal dialog: `MainView` hides the log and shows the page, a dialog opens over it, and a repo that
   fails to open leaves it there. Its keys go on the log view's key-hint line
   (`IRepoView.SetStartPage`).
-- `Cui/RepoView/` — `RepoView.cs` is the main log view, i.e. reading and refreshing the shown repo
+- `Cui/RepoView/` — the log view, in four namespaces, a folder each, which use one another one way
+  only: the view itself in `RepoView/` (`RepoView`, its input, its writer, its keys), then `Menus/`
+  (the `*Menu.cs`), then `Commands/` (the `*Commands` classes and `CommandContext`), and at the bottom
+  `Model/`: what they all decide and say with, with no view (`Why`, `CommitRewrite`, `ForcePushes`,
+  `HiddenNews`, ...), and the shown repo as they see it, `IRepoSnapshot`. The view is an interface
+  per user, each beside that user: `IRepoView`, above the class, is what `MainView` uses,
+  `ICommandView` in `Commands/` what the commands and the menus use, there and not above the class
+  since the view would otherwise use the commands and they the view, and `IRepoSnapshotHost` and
+  `IRepoViewInputHost` what its snapshots and its input read from it. `RepoViewLayerTest` checks
+  the direction in the compiled code, which the compiler does not: a type of `gmd.Cui.RepoView` is
+  in scope in the three below it.
+  `RepoView.cs` is the main log view, i.e. reading and refreshing the shown repo
   and drawing it. `IRepoSnapshot` is the shown repo at one moment: the server's view repo (the
   `Repo` of the branches shown, which `ViewRepoCreator` makes) with its graph and the cursor's row,
   replaced at every refresh, show and hide; the menus are made with each one.
@@ -255,21 +282,21 @@ Key types and flow:
   Commands are grouped by area (`RepoCommands`, `BranchCommands`, `BranchCreateCommands`,
   `BranchPushPullCommands`, `CommitCommands`, `UndoCommands`, `WebCommands`, `WorktreeCommands`),
   made once with the view and sharing a `CommandContext`: the repo shown now, the view, the server,
-  the status line, the other command classes, and `Do`, which runs a command through
-  `CommandRunner` with the snapshot as it starts (`Do(async repo => …)`). A command never keeps a
-  snapshot beyond that, so it acts on what is shown when it runs. Menus are in `*Menu.cs`.
+  the status line, the other command classes, and `Do`, which runs a command in the background
+  with the snapshot as it starts (`Do(async repo => …)`). A command never keeps a
+  snapshot beyond that, so it acts on what is shown when it runs. Menus are in `Menus/*Menu.cs`.
   A menu item that can be greyed out gives the reason with `whyNot:` (`MenuItem.WhyNot`, the shared
-  reasons in `Why.cs`), which is said on the status line when it is picked anyway, by a click or
+  reasons in `Model/Why.cs`), which is said on the status line when it is picked anyway, by a click or
   its key. Keys are written as typed: a menu shortcut is `"c"` for the c key and `"⇧p"` for P, as the
   key-hint line writes it, and so are the keys named in status messages and in the reasons a greyed
   out item gives; the help and the README write `Shift-P` in their text. Item names are
   plain, with no slashes, and end in " ..." only when the item asks for something before it runs.
 - `Cui/Graphs/` — `GraphCreator`, `Graph` and `GraphWriter` turn a `Repo` into the drawn
-  branch graph. A branch's color is `BranchColorService`'s (`Cui/Common/`): picked the first time
+  branch graph. A branch's color is `BranchColorService`'s (`Cui/Common/Domain/`): picked the first time
   gmd sees the branch, unlike its parent's and its siblings' (`BranchColorPicker`), and remembered in
   the repo config, the colors of branches gone forgotten, so that nothing done around a branch, a
   show, a push, a sibling squash merged away, changes its color. Keep it so: the user relies on it.
-- `Cui/Common/ContentView.cs` — the scrollable list of rows nearly every view is drawn in (log,
+- `Cui/Common/Content/ContentView.cs` — the scrollable list of rows nearly every view is drawn in (log,
   diff, blame, conflict, menus, dialogs). Rows are either handed to the constructor or fetched while
   drawing through a `GetContentCallback`, so a large repo is never materialized as text. Such a
   view learns how many rows there are only as it draws, so whoever makes its rows anew calls
@@ -281,7 +308,7 @@ Key types and flow:
   scrolled to (`ContentScroll.cs`) and what is selected (`ContentSelection.cs`) are index math with
   no view, so they are unit testable — keep new logic there rather than in the view.
 - `Cui/Common/UIDialog.cs` — builds a dialog from the custom views beside it (`UILabel`,
-  `UITextField`, `UITextView`, `UIComboTextField`, `UIButton`, `UICheckBox`, `BorderView`) and runs it
+  `UITextField`, `UITextView`, `UIComboTextField`, `UIButton`, `UICheckBox`, `UIChoice`, `BorderView`) and runs it
   modally in a `DialogView`, gmd's own frame, title and buttons rather than Terminal.Gui's `Dialog`,
   whose look and default button logic are its own; message boxes (`MessageDlg`) are built on it too.
   Enter presses the default button, Alt and a button's hot letter that button. `ListDlg` is
@@ -317,14 +344,14 @@ makes it modal, so a key it does not handle does nothing rather than reaching th
 register a letter with `RegisterLetterHandler`, which takes both cases, as its menu writes it.
 
 - **`Cui/Diff/`** — `DiffRowService` turns a `CommitDiff` into `DiffRows`, a changed line's words
-  compared with `LineWords` (in `Cui/Common`, as the resolver's `SideChanges` uses it too; the two
+  compared with `LineWords` (in `Cui/Common/Drawing`, as the resolver's `SideChanges` uses it too; the two
   are the only users of DiffPlex), marked only where the two lines are mostly alike. A change's removed and added lines are paired by position, never by likeness: `FilePatch`
   pairs them the same way, and that is what decides where a line kept ends up when part of a change
   is committed or discarded, so the view would otherwise show one file and commit another. The rows
   are side by side, or in one column (`isOneColumn`) on a narrow view, and `DiffFileList` is the list
   of files drawn beside a wide diff. `DiffSyntax` colors the code of the rows as they are drawn, each
   side of a file line after line, a hunk starting afresh: the grammars are TextMateSharp's
-  (`Cui/Common/CodeGrammars`, the scopes turned into gmd's colors by `CodeScopes`), whose regular
+  (`Cui/Common/Code/CodeGrammars`, the scopes turned into gmd's colors by `CodeScopes`), whose regular
   expressions run on a native library a release embeds and `OnigurumaLibrary` writes out and loads,
   rather than the .NET host's extraction, which can stop gmd from starting. Nothing is colored
   wherever it cannot be loaded, nor in the 16 colors.
@@ -346,7 +373,7 @@ register a letter with `RegisterLetterHandler`, which takes both cases, as its m
   `Blame/`, which is above it), and `⇧l` in the blame shows the file's history at the line's commit;
   each is a modal view on top of the other, which `Esc` closes back to it. `BlameSyntax` colors the
   code with the diff's grammars, the whole file from its top rather than hunk by hunk
-  (`Cui/Common/CodeLines`), under the same `ColorCode` setting; both draw the spans with
+  (`Cui/Common/Code/CodeLines`), under the same `ColorCode` setting; both draw the spans with
   `Text.WithCode`, which leaves text in any color but white alone, so an uncommitted line stays
   bright yellow.
 - **`Cui/Conflict/`** — the two/three-pane resolver. `ConflictResolution` holds what the user decided
@@ -381,7 +408,7 @@ resolver writes goes through it, so that identity is what stops resolving one co
 rewriting the rest of the file.
 
 Committing or discarding part of a file rests on the same idea. `Git/FilePatch.cs` is the patch of
-one file, which `PatchParser` reads and writes back byte for byte (the same invariant), and of which
+one file, which `PatchParser` reads and `ToText` writes back byte for byte (the same invariant), and of which
 `ForApply` and `ForReverseApply` make the patch of the chosen lines alone, a change's removed and
 added lines paired as the diff view pairs them. `PatchService` reads a file's uncommitted patch
 (written by git to a file, `--output`, since `Cmd` trims and decodes; anything not UTF-8 is refused)
@@ -404,8 +431,15 @@ compiled code. The one thing a lower layer needs from the UI is its main loop, a
 goes through `IMainThread` (`gmd/Utils/IMainThread.cs`): `Post` to raise an event on the UI thread,
 `RunPeriodically` for a timer, implemented by `MainThread` (`Cui/Common/`) over `UI`. `FileMonitor`
 is its only user. Keep it that way: if a lower layer needs something else from the UI, widen that
-interface rather than reaching up. The one exception is `Installation/Updater.cs`, outside the
-layers, which calls `UI.Post` / `UI.InfoMessage` itself to say a new version was installed.
+interface rather than reaching up. The updater, which installs a new version in the background,
+tells its caller through a callback (`IUpdater.StartCheckUpdatesRegularly`), and the log view says it.
+
+The same holds between all the top-level namespaces, which `NamespaceLayerTest` checks in the
+compiled code: `gmd` itself (`Program`, `ProgramCommands`) may use them all, `Cui` those below it,
+`Server` uses `Git`, `Common` and `Utils`, `Installation` uses `Common` and `Utils`, `Common` uses
+`Utils` and the git layer's `GitDir`, and `Git` and `Utils` use nothing above them, so there is no
+cycle. A constant is compiled into its user, where the test cannot see it, which is why the version
+numbers are in `Build` (`gmd.Utils`) and not in `Program`.
 
 `gmd.Git` goes further: it is meant to stay a general git library, one that could be a library of
 its own. It uses nothing of gmd but itself and `gmd.Utils` (`Result`, `Cmd`, `Log` and small
@@ -597,7 +631,7 @@ A paste from the terminal (bracketed paste) is gmd's to place: `UI.Paste` puts i
 keys go to (`IPasteTarget`), since 2.x gives it to the view it last recorded as focused, which in a
 dialog just opened is the inside of its frame, and drops it where no input has the keys.
 
-The colors are names (`ColorName`, `Cui/Common/Color.cs`), drawn in the RGB of the `Palette` in use:
+The colors are names (`ColorName`, `Cui/Common/Drawing/Color.cs`), drawn in the RGB of the `Palette` in use:
 dark (Campbell) or light, picked by the terminal's own background, which 2.x asks the terminal for,
 or the 16 colors of the terminal's theme on black, as gmd looked with 1.x, for a terminal of 16
 colors and the setting `Colors` ("auto", "dark", "light", "16"). The views Terminal.Gui draws, e.g.
@@ -889,7 +923,7 @@ Other things to know:
   everything on it except drawing. Keep logic out of the view classes so it stays reachable this way
   — that is why `ContentScroll`, `ContentSelection`, `Hoover`, `ShownHistory`, `SearchMatches`, `RowSearch`, `DiffLines`, `LeftOutLines`,
   `HiddenNews`, `CurrentBranchShown`, `KeyHints`, `DiffSyntax`, `BlameSyntax`, `ConflictSyntax`, `CodeLines`, `CodeScopes`, `BranchFinder`, `FileTree`, `FileFinder`, `FileBrowseRows`, `FolderTree`, `FolderFinder`, `FolderBrowseRows`, `BranchUndo`, `ForcePushes`, `RewrittenHere`,
-  `MenuDimensions`, `MenuRows`, `MenuShortcuts`, `KeyGate`, `KeyHintLine`, `LogKeys`, `TextContextMenu`, `SpellSpans`, `SpellHint`,
+  `MenuDimensions`, `MenuRows`, `MenuShortcuts`, `ChoiceRow`, `KeyGate`, `KeyHintLine`, `LogKeys`, `TextContextMenu`, `SpellSpans`, `SpellHint`,
   `WorktreeRows`, `LostWorkRows`, `DeletedBranchRows`, `MergedBranchRows`, `TagRows`, `StartRows`, `LoginQuestion`, `BlameColumns`, `CommitFiles`, `CommitRewrite`, `CommitCopy`, `LineWords`, `DiffFileList`, `SideChanges`, `ConflictCombine`, `ConflictFileList`, `ConflictTyping`, `ConflictDecisions` and `ConflictResolution` exist. `Text.ToString()`
   flattens styled output to a plain string, which is how `GraphText` snapshots `GraphWriter` output
   with no driver at all.
@@ -925,8 +959,8 @@ message.
 - **`gmd/Build.cs` contains CI placeholders.** The literals `"BUILD_TIME"` and `"BUILD_SHA"`
   are `sed`-replaced by `.github/workflows/release.yml`. Do not rename, reformat or
   move that file or those strings.
-- **Version lives in `gmd/Program.cs`** (`MajorVersion`/`MinorVersion`); the last two version
-  components are derived from build time in `Build.cs`. `dev` holds the major.minor of the next
+- **Version lives in `gmd/Build.cs`** (`MajorVersion`/`MinorVersion`); the last two version
+  components are derived from build time there. `dev` holds the major.minor of the next
   release, which its previews carry too. A release makes its version commit on `dev` (`Release
   v<version>`, the change log heading), merges `dev` into `main` with `--no-ff`, and then raises
   `MinorVersion` on `dev` (`Start v<major>.<minor>`), all pushed only once the tests pass; so `main`

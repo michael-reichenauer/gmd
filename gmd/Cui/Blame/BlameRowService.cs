@@ -1,5 +1,5 @@
 using gmd.Cui.Commits;
-using gmd.Cui.Common;
+using gmd.Cui.Common.Drawing;
 
 namespace gmd.Cui.Blame;
 

@@ -1,29 +1,19 @@
 using gmd.Cui.Graphs;
+using gmd.Cui.RepoView.Model;
 using gmd.Server;
 
 namespace gmd.Cui.RepoView;
 
-// The repo as the log view shows it at one moment, with the graph drawn from it and the cursor's
-// row: a snapshot, which every refresh, show and hide replaces, and which the menus are made with.
-// The command classes, made once, read the one shown when they run, see CommandContext.
-interface IRepoSnapshot
+// What a snapshot reads from the log view it is shown in, RepoView: the cursor's row, and what
+// outlives the snapshot, which every refresh replaces.
+interface IRepoSnapshotHost
 {
-    Repo Repo { get; }
-    string Path { get; }
-    Status Status { get; }
-
-    Graph Graph { get; }
-
     int CurrentIndex { get; }
-    Commit RowCommit { get; }
-    Branch RowBranch { get; }
 
-    string CurrentAuthor { get; }
-    IReadOnlyList<Branch> GetCommitBranches(bool isAll);
-
-    // The shows and hides Backspace can undo, and what the last search found, both of which
-    // outlive this snapshot, see IRepoView
+    // The branches shown before each show and hide, for Backspace to go back to
     ShownHistory ShownHistory { get; }
+
+    // What the last search found, for n and Shift-N
     SearchMatches SearchMatches { get; }
 
     // The hidden branches with something not yet seen, see HiddenNews
@@ -32,13 +22,13 @@ interface IRepoSnapshot
 
 class RepoSnapshot : IRepoSnapshot
 {
-    readonly IRepoView repoView;
+    readonly IRepoSnapshotHost host;
     readonly IServer server;
     readonly Repo serverRepo;
 
-    internal RepoSnapshot(IRepoView repoView, Repo serverRepo, IGraphCreator graphService, IServer server)
+    internal RepoSnapshot(IRepoSnapshotHost host, Repo serverRepo, IGraphCreator graphService, IServer server)
     {
-        this.repoView = repoView;
+        this.host = host;
         this.serverRepo = serverRepo;
         this.server = server;
 
@@ -54,13 +44,13 @@ class RepoSnapshot : IRepoSnapshot
     public Commit RowCommit => serverRepo.ViewCommits[CurrentIndex];
     public Branch RowBranch => serverRepo.BranchByName[RowCommit.BranchName];
 
-    public int CurrentIndex => Math.Min(repoView.CurrentIndex, serverRepo.ViewCommits.Count - 1);
+    public int CurrentIndex => Math.Min(host.CurrentIndex, serverRepo.ViewCommits.Count - 1);
 
     public IReadOnlyList<Branch> GetCommitBranches(bool isAll) => server.GetCommitBranches(Repo, RowCommit.Id, isAll);
 
     public string CurrentAuthor => serverRepo.CurrentAuthor;
 
-    public ShownHistory ShownHistory => repoView.ShownHistory;
-    public SearchMatches SearchMatches => repoView.SearchMatches;
-    public IReadOnlyList<HiddenBranchNews> HiddenNews => repoView.HiddenNews;
+    public ShownHistory ShownHistory => host.ShownHistory;
+    public SearchMatches SearchMatches => host.SearchMatches;
+    public IReadOnlyList<HiddenBranchNews> HiddenNews => host.HiddenNews;
 }

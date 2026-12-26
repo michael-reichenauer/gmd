@@ -1,5 +1,6 @@
 using gmd.Common;
-using gmd.Cui.Common;
+using gmd.Cui.Common.Domain;
+using gmd.Cui.Common.Drawing;
 using gmd.Cui.Graphs;
 using gmd.Server;
 

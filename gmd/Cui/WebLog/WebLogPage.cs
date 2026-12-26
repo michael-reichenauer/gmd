@@ -2,7 +2,8 @@ using System.Net;
 using System.Text;
 using System.Text.RegularExpressions;
 using gmd.Common;
-using gmd.Cui.Common;
+using gmd.Cui.Common.Domain;
+using gmd.Cui.Common.Drawing;
 using gmd.Cui.Graphs;
 using gmd.Server;
 using WebHost = gmd.Git.WebHost;
@@ -50,10 +51,6 @@ static class WebLogPage
     const int SubjectShift = LineHeight / 2;
 
     const int MaxExcerpt = 150;
-    static readonly Regex Trailer = new(
-        @"^(Co-Authored-By|Signed-off-by|Reviewed-by|Acked-by|Claude-Session|Change-Id): ",
-        RegexOptions.Compiled | RegexOptions.IgnoreCase
-    );
     static readonly Regex PullRequestMerge = new(@"^Merge pull request #(\d+)", RegexOptions.Compiled);
 
     public static string Html(
@@ -241,7 +238,7 @@ static class WebLogPage
     // It says what a merge is of, whose subject only names the branch or the pull request.
     internal static string MessageExcerpt(Commit c)
     {
-        var lines = c.Message.Split('\n').Skip(1).Select(l => l.Trim()).Where(l => l != "" && !Trailer.IsMatch(l));
+        var lines = CommitMessage.BodyLines(c);
         // A list's first mark is left out, since it says nothing right after the commit's id
         var text = Regex.Replace(string.Join(' ', lines), @"\s+", " ");
         text = Regex.Replace(text, @"^[-*] ", "");

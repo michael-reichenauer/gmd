@@ -47,8 +47,8 @@ public class BuildTest
     {
         var version = Build.Version();
 
-        Assert.AreEqual(Program.MajorVersion, version.Major);
-        Assert.AreEqual(Program.MinorVersion, version.Minor);
+        Assert.AreEqual(Build.MajorVersion, version.Major);
+        Assert.AreEqual(Build.MinorVersion, version.Minor);
         Assert.AreEqual(Build.GetTimeSinceBaseTime(Build.Time()), (version.Build, version.Revision));
     }
 
@@ -108,7 +108,7 @@ public class BuildTest
         Assert.AreEqual(buildTime.TimeOfDay, TimeSpan.FromMinutes(minutes), "The minutes are the time of day");
         Assert.AreEqual(
             BaseBuildTime.AddDays(days).AddMinutes(minutes),
-            Build.GetBuildTime(new Version(Program.MajorVersion, Program.MinorVersion, days, minutes))
+            Build.GetBuildTime(new Version(Build.MajorVersion, Build.MinorVersion, days, minutes))
         );
     }
 

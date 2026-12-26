@@ -1,7 +1,8 @@
 using gmd.Cui.Common;
+using gmd.Cui.Common.Drawing;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
-using Color = gmd.Cui.Common.Color;
+using Color = gmd.Cui.Common.Drawing.Color;
 
 namespace gmd.Cui.Branches;
 

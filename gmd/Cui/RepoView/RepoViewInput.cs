@@ -1,10 +1,15 @@
 using gmd.Cui.App;
 using gmd.Cui.Commits;
 using gmd.Cui.Common;
+using gmd.Cui.Common.Content;
 using gmd.Cui.Graphs;
+using gmd.Cui.RepoView.Commands;
+using gmd.Cui.RepoView.Menus;
+using gmd.Cui.RepoView.Model;
 using gmd.Server;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
+using CommandContext = gmd.Cui.RepoView.Commands.CommandContext;
 
 namespace gmd.Cui.RepoView;
 
@@ -137,6 +142,7 @@ class RepoViewInput
         // Back to the branches shown before the last show or hide, as a browser goes back a page
         commitsView.RegisterKeyHandler(Key.Backspace, () => BranchCmds.UndoShowOrHide());
         commitsView.RegisterKeyHandler(Key.W, () => WorktreeCmds.ShowWorktrees());
+        commitsView.RegisterKeyHandler(Key.L, () => Cmd.ToggleMergeDescriptions());
 
         commitsView.RegisterKeyHandler(Key.Enter, OnKeyEnter);
         commitsView.RegisterKeyHandler(Key.Tab, host.ToggleDetailsFocus);

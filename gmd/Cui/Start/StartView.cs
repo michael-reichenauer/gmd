@@ -1,6 +1,9 @@
 using gmd.Common;
 using gmd.Cui.App;
 using gmd.Cui.Common;
+using gmd.Cui.Common.Browse;
+using gmd.Cui.Common.Content;
+using gmd.Cui.Common.Drawing;
 using gmd.Cui.Login;
 using gmd.Installation;
 using gmd.Server;
@@ -193,7 +196,12 @@ class StartView : IStartView
         if (page == null || pageSize != (view.ContentWidth, view.ContentHeight))
         {
             pageSize = (view.ContentWidth, view.ContentHeight);
-            page = StartRows.Of(repos, config.Releases.UpdateVersion(), pageSize.Width, pageSize.Height);
+            page = StartRows.Of(
+                repos,
+                RunningGmd.Current.UpdateVersion(config.Releases),
+                pageSize.Width,
+                pageSize.Height
+            );
         }
         return page;
     }
@@ -259,7 +267,7 @@ class StartView : IStartView
 
     void OnKeyU()
     {
-        if (!config.Releases.IsUpdateAvailable())
+        if (!RunningGmd.Current.IsUpdateAvailable(config.Releases))
         {
             status.Notice("There is no new version of gmd to update to");
             return;
@@ -422,7 +430,7 @@ class StartView : IStartView
     // update offered if there is one
     void CheckForUpdate()
     {
-        if (isUpdateChecked || config.Releases.IsUpdateAvailable())
+        if (isUpdateChecked || RunningGmd.Current.IsUpdateAvailable(config.Releases))
             return;
         isUpdateChecked = true;
 
@@ -431,7 +439,7 @@ class StartView : IStartView
             .ContinueWith(_ =>
                 UI.Post(() =>
                 {
-                    if (!view.Visible || !config.Releases.IsUpdateAvailable())
+                    if (!view.Visible || !RunningGmd.Current.IsUpdateAvailable(config.Releases))
                         return;
                     page = null;
                     view.SetNeedsDraw();

@@ -1,5 +1,5 @@
 using gmd.Cui.Commits;
-using gmd.Cui.RepoView;
+using gmd.Cui.RepoView.Model;
 using gmdTest.Fixtures;
 
 namespace gmdTest.Cui.Commits;

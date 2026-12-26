@@ -1,3 +1,9 @@
+// The blame view: a file's lines, each with the commit that last changed it in a gutter beside the
+// code, consecutive lines of one commit bracketed as a run. BlameView is the modal view, and what
+// is layout or decision is beside it as plain classes with no view, tested without a terminal: the
+// rows (BlameRowService, BlameRows), the gutter widths (BlameColumns) and the code's colors
+// (BlameSyntax). The blame and the diff open each other: DiffBlame here implements the diff's
+// IDiffBlame, since Diff is below this namespace and cannot name it.
 namespace gmd.Cui.Blame;
 
 // The widths of the blame gutter columns, i.e. how much of each commit is named beside the code.

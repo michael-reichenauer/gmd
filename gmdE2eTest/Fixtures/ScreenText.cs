@@ -176,7 +176,7 @@ static class ScreenText
     // terminal default, i.e. nothing was set.
     //
     // The codes are what a terminal is sent, so this maps them back to the gmd colors of
-    // Cui/Common/Color.cs: 30-37 are the normal colors, 90-97 the bright ones, and gmd's Dark and
+    // Cui/Common/Drawing/Color.cs: 30-37 are the normal colors, 90-97 the bright ones, and gmd's Dark and
     // White are bright black and bright white, hence 90 and 97.
     static readonly Dictionary<int, char> ColorLetters = new()
     {

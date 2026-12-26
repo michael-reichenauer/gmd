@@ -1,6 +1,10 @@
 using gmd.Common;
 using gmd.Cui.App;
 using gmd.Cui.Common;
+using gmd.Cui.Common.Code;
+using gmd.Cui.Common.Content;
+using gmd.Cui.Common.Domain;
+using gmd.Cui.Common.Drawing;
 using gmd.Cui.Conflict;
 using gmd.Server;
 using Terminal.Gui.Input;
@@ -1643,8 +1647,8 @@ class DiffView : IDiffView
         var rightText = isLeftOutRight
             ? LeftOutText(row.Right, row.RightLineNbr)
             : Marked(Code(row.Right, index, true), row.RightLineNbr);
-        var left = SideText(leftText, row.LeftLineNbr, row.Left == DiffRowService.NoLine, columnWidth);
-        var right = SideText(rightText, row.RightLineNbr, row.Right == DiffRowService.NoLine, columnWidth);
+        var left = SideText(leftText, row.LeftLineNbr, row.Left == DiffRows.NoLine, columnWidth);
+        var right = SideText(rightText, row.RightLineNbr, row.Right == DiffRows.NoLine, columnWidth);
 
         return Text.Add(Focused(left, true, isSelectedRow, isCurrentRow, row.LeftLineNbr, row.Left))
             .Add(splitLineChar)
@@ -1687,11 +1691,11 @@ class DiffView : IDiffView
             return side.ToSelect();
 
         return lineNbr != 0 ? WithCursor(side, DiffRowService.LineNbrWidth(lineNbr))
-            : rowSide == DiffRowService.NoLine ? WithCursor(side, DiffRowService.LineNbrWidth(1))
+            : rowSide == DiffRows.NoLine ? WithCursor(side, DiffRowService.LineNbrWidth(1))
             : side.ToHighlight();
     }
 
-    static readonly Common.Color CursorColor = new(ColorName.Black, ColorName.White);
+    static readonly Common.Drawing.Color CursorColor = new(ColorName.Black, ColorName.White);
 
     // The cursor on a line: its number reversed, black on white, with the bar beside it and the
     // line itself as they are. A highlight of the whole side painted over the colors of the change.
@@ -1738,7 +1742,7 @@ class DiffView : IDiffView
     }
 
     Text Marked(Text text, int lineNbr) =>
-        !search.IsActive || text == DiffRowService.NoLine
+        !search.IsActive || text == DiffRows.NoLine
             ? text
             : text.WithMatches(search.Text, DiffRowService.LineNbrWidth(lineNbr));
 

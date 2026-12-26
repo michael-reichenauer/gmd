@@ -133,7 +133,8 @@ once. Gmd keeps that readable rather than letting it flood the log:
   and `p` replaces origin's old version with force, after asking.
 - When something goes wrong, **Undo** takes back the last change of a branch (a commit, a merge,
   a rebase, a reset), **Recover Lost Commits** finds the work a reset or a rebase left behind,
-  and **Restore Deleted Branch** brings back a branch deleted by mistake. Commits made on the wrong
+  **Restore Deleted Branch** brings back a branch deleted by mistake, and **Restore Discarded
+  Changes** the uncommitted changes a discard threw away. Commits made on the wrong
   branch are moved to a new one with **Move to New Branch**.
 
 ## Features
@@ -144,6 +145,9 @@ once. Gmd keeps that readable rather than letting it flood the log:
   own or deleted branches or find one by typing part of its name, and see markers where hidden
   branches merge in or branch out, and a count of the hidden branches with something new since
   you last looked, new branches included.
+- **Merges that say what they are of**: a merge with the subject `Merge branch 'x' into dev` and
+  a message below it shows the first line of that message in the log, since the graph shows the
+  branch already; `l` shows the subjects again.
 - **Side-by-side diff** of a commit, the uncommitted changes, a stash, or two branches, with the
   code in the colors of its language. The context shown around the changes can be widened for one
   file at a time, up to the whole file, and the changes of whitespace alone can be hidden.
@@ -179,15 +183,22 @@ once. Gmd keeps that readable rather than letting it flood the log:
 
 - **Undo** the last change of a branch, whether it was made in gmd or not, and redo it.
 - **Recover lost commits** that no branch has any more, and **restore deleted branches**.
+- **Restore discarded changes**: what a discard threw away, and a stash dropped, can be put back
+  for about 30 days.
 - Commands that would throw work away ask first.
 
 **Anywhere**
 
 - **Keyboard and mouse**: every command is in a menu, the common ones also have a single-key
-  shortcut, and the mouse works for highlighting, menus and switching branches.
+  shortcut, and the mouse works for highlighting, menus and switching branches. On a keyboard with
+  no arrow keys, such as an iPad's on-screen one, `j` `k` `,` `.` are the arrows, and in the log `v` is `Shift-→`.
 - **Works over SSH and in containers**: when no clipboard tool is available, gmd copies through
   the terminal instead (OSC 52), if the terminal supports it, and a link it has no browser to open
   in is copied the same way.
+- **The branch graph as a web page**: `gmd --web-log` writes the graph of all active branches as
+  one page to read on a phone or a tablet, which a workflow can publish to GitHub Pages, as
+  [this repository's](https://michael-reichenauer.github.io/gmd/) is. [BRANCH-GRAPH.md](docs/BRANCH-GRAPH.md)
+  has how to set it up.
 - **Keeps itself up to date** with a built-in update check and a one-click update.
 - **Shared branch structure** (off by default, turned on per repository): which branch each commit
   is on, as you set it by hand and as your reflog says, can be shared through origin with others
@@ -221,7 +232,7 @@ A few keys to start with:
 | Key       | What it does                                              |
 | --------- | --------------------------------------------------------- |
 | `m`       | The menu of the highlighted branch or the current commit  |
-| `←` `→`   | Highlight a branch in the graph                           |
+| `←` `→`   | Highlight a branch in the graph (also `,` `.`)            |
 | `Shift-→` | Choose which branches are shown                           |
 | `Enter`   | Show or hide the commit details                           |
 | `d`       | Diff of the commit                                        |

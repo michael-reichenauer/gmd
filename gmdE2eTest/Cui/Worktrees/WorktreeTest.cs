@@ -197,6 +197,28 @@ public class WorktreeTest
         Assert.IsFalse(File.Exists(Path.Join(repo.Path, ".gitignore")), "Beside the repo, nothing to ignore");
     }
 
+    // Tab, or an arrow key the open list of branches has no use for, which Terminal.Gui 2.x moves the
+    // focus with, moves it out of the list to a field beside, and the list closes. It closed as the
+    // focus left it, within Terminal.Gui's change of the focus, and put the focus back on its field,
+    // which 2.x threw on: gmd crashed.
+    [TestMethod]
+    [DataRow("Tab")]
+    [DataRow("Left")]
+    public async Task TestAKeyThatLeavesTheOpenListClosesIt(string key)
+    {
+        using var repo = await E2eRepo.CreateAsync();
+        using var gmd = TmuxSession.StartGmd(repo);
+        gmd.WaitFor("Initial");
+        var (x, y) = TmuxSession.PositionOf(OpenCreateWorktreeOfDev(gmd), "▼");
+        gmd.Click(x, y);
+        gmd.WaitFor("│main ");
+
+        gmd.Send(key);
+
+        StringAssert.Contains(gmd.WaitUntilGone("│main "), "Create Worktree", "The dialog is still up");
+        Assert.IsTrue(gmd.IsRunning);
+    }
+
     // The branch drop-down of the create dialog: Down opens the list on the branch the field names,
     // the arrow keys move in it, Enter picks. Picking 'main', which is checked out here, is what
     // the hint says, and the path follows the pick.

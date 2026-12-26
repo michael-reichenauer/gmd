@@ -1,6 +1,7 @@
 using gmd.Common.Spelling;
 using Terminal.Gui.Drawing;
 using Terminal.Gui.Input;
+using Color = gmd.Cui.Common.Drawing.Color;
 
 namespace gmd.Cui.Common;
 

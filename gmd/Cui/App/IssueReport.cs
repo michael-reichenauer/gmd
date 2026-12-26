@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using gmd.Common;
 using gmd.Cui.Common;
+using gmd.Cui.Common.Drawing;
 using gmd.Installation;
 
 namespace gmd.Cui.App;

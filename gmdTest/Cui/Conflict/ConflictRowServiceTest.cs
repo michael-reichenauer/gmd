@@ -430,7 +430,7 @@ public class ConflictRowServiceTest
     }
 
     // The color letter of a row's bar, its first rune
-    static string TextColorsOfBar(gmd.Cui.Common.Text row) => gmdTest.Fixtures.TextColors.Of(row)[..1];
+    static string TextColorsOfBar(gmd.Cui.Common.Drawing.Text row) => gmdTest.Fixtures.TextColors.Of(row)[..1];
 
     // ---- columns ----
 

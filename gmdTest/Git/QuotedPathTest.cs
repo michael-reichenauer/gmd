@@ -1,4 +1,4 @@
-using gmd.Git.Private;
+using gmd.Git;
 
 namespace gmdTest.Git;
 

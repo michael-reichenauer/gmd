@@ -1,11 +1,11 @@
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace gmd.Git.Private;
 
-// Reads the patch of one file, as 'git diff' writes it, into a FilePatch and writes it back.
+// Reads the patch of one file, as 'git diff' writes it, into a FilePatch, which writes it back
+// (FilePatch.ToText).
 //
-// Pure, as ConflictParser is, and held to the same test: ToText(Parse(x)) is x, byte for byte, for
+// Pure, as ConflictParser is, and held to the same test: Parse(x).ToText() is x, byte for byte, for
 // every shape a patch can have: a new or a deleted file, a file with '\r\n' line ends or with no
 // newline at its end, a byte order mark. A patch of some of the lines is that patch changed and
 // written by ToText, so if the identity holds, what git is given is what was read, less the lines
@@ -50,27 +50,6 @@ static class PatchParser
         }
 
         return new FilePatch(header, hunks);
-    }
-
-    public static string ToText(FilePatch patch)
-    {
-        var text = new StringBuilder();
-        foreach (var line in patch.Header)
-            text.Append(line).Append('\n');
-
-        foreach (var hunk in patch.Hunks)
-        {
-            text.Append($"@@ -{Range(hunk.OldStart, hunk.OldCount)} +{Range(hunk.NewStart, hunk.NewCount)} @@");
-            text.Append(hunk.Section).Append('\n');
-            foreach (var line in hunk.Lines)
-            {
-                text.Append(Prefix(line.Kind)).Append(line.Text).Append('\n');
-                if (line.NoNewline != "")
-                    text.Append(line.NoNewline).Append('\n');
-            }
-        }
-
-        return text.ToString();
     }
 
     // The hunk starting at line i, which is then the line after it, or null when it is not one
@@ -126,16 +105,6 @@ static class PatchParser
 
     // A count git leaves out is 1, and git leaves out every count of 1
     static int Count(Group group) => group.Success ? int.Parse(group.Value) : 1;
-
-    static string Range(int start, int count) => count == 1 ? $"{start}" : $"{start},{count}";
-
-    static char Prefix(PatchLineKind kind) =>
-        kind switch
-        {
-            PatchLineKind.Context => ' ',
-            PatchLineKind.Removed => '-',
-            _ => '+',
-        };
 
     static string At(string[] lines, int i) => i < lines.Length ? lines[i] : "(the end)";
 }

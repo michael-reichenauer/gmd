@@ -1,4 +1,7 @@
 using gmd.Cui.Common;
+using gmd.Cui.Common.Content;
+using gmd.Cui.Common.Domain;
+using gmd.Cui.Common.Drawing;
 using gmd.Server;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
@@ -164,7 +167,7 @@ class FindBranchDlg : IFindBranchDlg
 
         var nameWidth = Math.Max(0, width - 4 - initials.Length - 1);
         var nameText = name.Length > nameWidth ? name[..Math.Max(0, nameWidth - 1)] + "┅" : name.PadRight(nameWidth);
-        var color = b.IsGitBranch ? branchColorService.GetColor(repo, b) : Common.Color.Dark;
+        var color = b.IsGitBranch ? branchColorService.GetColor(repo, b) : Common.Drawing.Color.Dark;
 
         return Text.White($" {marker}").Color(color, nameText).Dark($" {initials} ");
     }

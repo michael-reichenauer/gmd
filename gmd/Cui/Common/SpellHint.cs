@@ -1,3 +1,5 @@
+using gmd.Cui.Common.Drawing;
+
 namespace gmd.Cui.Common;
 
 // The bottom edge of the frame around a spell checked input. While any word is misspelled it says

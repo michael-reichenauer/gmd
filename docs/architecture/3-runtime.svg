@@ -32,7 +32,7 @@
 <text x="200" y="100" font-size="14" fill="currentColor" font-weight="600">RepoViewInput</text>
 <text x="200" y="119" font-size="12.5" fill="currentColor" fill-opacity="0.8">a key or a click, e.g. c, p, m</text>
 <rect x="190" y="190" width="250" height="68" rx="6" fill="var(--arch-card, #ffffff)" stroke="var(--arch-main, #0969da)" stroke-width="1.8"/>
-<text x="200" y="210" font-size="14" fill="currentColor" font-weight="600">*Commands, CommandRunner</text>
+<text x="200" y="210" font-size="14" fill="currentColor" font-weight="600">*Commands, CommandContext</text>
 <text x="200" y="229" font-size="12.5" fill="currentColor" fill-opacity="0.8">the command, with progress</text>
 <text x="200" y="245" font-size="12.5" fill="currentColor" fill-opacity="0.8">shown and an error box</text>
 <rect x="190" y="320" width="250" height="68" rx="6" fill="var(--arch-card, #ffffff)" stroke="var(--arch-main, #0969da)" stroke-width="1.8"/>

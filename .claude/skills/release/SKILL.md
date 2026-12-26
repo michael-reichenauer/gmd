@@ -60,7 +60,7 @@ for tone and length. Do not invent: a change you cannot place goes to the user a
 
 ## 3. Check before publishing
 
-- For a release: the version on `dev` (`MajorVersion`, `MinorVersion` in `gmd/Program.cs`) is above
+- For a release: the version on `dev` (`MajorVersion`, `MinorVersion` in `gmd/Build.cs`) is above
   the latest release's major.minor; if not, say so rather than raise it yourself.
 - For a release: re-record the README's pictures with `scripts/demo` on `dev` and commit them if they
   changed (`.claude/rules/workflow.md`). If the demo fails, say so and ask.

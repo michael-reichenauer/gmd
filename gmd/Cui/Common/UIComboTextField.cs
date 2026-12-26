@@ -1,3 +1,5 @@
+using gmd.Cui.Common.Content;
+using gmd.Cui.Common.Drawing;
 using Terminal.Gui.Input;
 using Terminal.Gui.ViewBase;
 
@@ -92,8 +94,8 @@ class UIComboTextField : UITextField
         itemTexts = items
             .Select(item =>
                 item.Length > w + 1
-                    ? Common.Text.Dark("…").White(item[^w..]).ToText()
-                    : Common.Text.White(item.Max(w + 1, true)).ToText()
+                    ? Common.Drawing.Text.Dark("…").White(item[^w..]).ToText()
+                    : Common.Drawing.Text.White(item.Max(w + 1, true)).ToText()
             )
             .ToList();
 
