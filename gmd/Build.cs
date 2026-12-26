@@ -17,7 +17,7 @@ static class Build
     // finds both with sed, so keep them written as 'public const int MajorVersion = <n>;' and
     // 'MinorVersion = <n>;'.
     public const int MajorVersion = 1;
-    public const int MinorVersion = 24;
+    public const int MinorVersion = 25;
 
     // Base build time (currently start of project)
     const string BaseBuildTimeText = "2022-10-30T00:00:00Z";
